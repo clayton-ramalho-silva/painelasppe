@@ -132,6 +132,7 @@ Route::middleware(['auth', 'role:admin'])->group(function(){
     Route::get('register', [AuthController::class, 'showRegisterForm'])->name('register');
     Route::post('register', [AuthController::class, 'register']);
     Route::get('users', [AuthController::class, 'index'])->name('users.index');
+    Route::get('users/data', [AuthController::class, 'data'])->name('users.data');
     Route::get('/users/{user}/edit', [AuthController::class, 'edit'])->name('users.edit');
     Route::put('/users/{user}', [AuthController::class, 'update'])->name('users.update');
     Route::delete('/users/{user}', [AuthController::class, 'destroy'])->name('users.destroy');

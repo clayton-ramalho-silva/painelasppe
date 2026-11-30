@@ -110,19 +110,39 @@ class AuthController extends Controller
 
     public function index(Request $request)
     {
+        $users = $this->filteredUsers($request)->get();
+
+        $form_busca = $request->form_busca ?? '';
+
+        return view('auth.index', compact('users', 'form_busca'));
+    }
+
+    /**
+     * Retorna a tabela de usuários em JSON para o carregamento via AJAX.
+     */
+    public function data(Request $request)
+    {
+        $users = $this->filteredUsers($request)->get();
+
+        return response()->json([
+            'html'  => view('auth.partials.table', compact('users'))->render(),
+            'total' => $users->count(),
+        ]);
+    }
+
+    /**
+     * Monta a query de usuários aplicando os filtros da listagem.
+     */
+    private function filteredUsers(Request $request)
+    {
 
         $query = User::query();
 
 
-        // Formulário Busca Topo
-          $form_busca = '';
-            // Filtro nome
-            if ($request->filled('form_busca')){
-                //dd($request->form_busca);
-                $query->where('name', 'like', '%'. $request->form_busca . '%');
-                $form_busca = $request->form_busca;
-
-            }
+        // Filtro nome (busca do topo)
+        if ($request->filled('form_busca')){
+            $query->where('name', 'like', '%'. $request->form_busca . '%');
+        }
 
         // Filtro Função
         if ($request->filled('funcao')){
@@ -162,11 +182,9 @@ class AuthController extends Controller
 
         }
 
-        //dd($query->toRawSql());
+        $query->orderBy('created_at', 'desc');
 
-        $users = $query->orderBy('created_at', 'desc')->get();
-
-        return view('auth.index', compact('users', 'form_busca'));
+        return $query;
     }
 
 
