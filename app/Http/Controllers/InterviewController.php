@@ -31,6 +31,43 @@ class InterviewController extends Controller
 
     public function index(Request $request)
     {
+        $resumes = $this->filteredInterviews($request)->paginate(50)->withQueryString();
+
+        $form_busca = $request->form_busca ?? '';
+        $ordem = $request->get('ordem', 'desc');
+
+        if (!in_array($ordem, ['asc', 'desc'])) {
+            $ordem = 'desc';
+        }
+
+        $cidades = $this->cidadeService->getCidades();
+
+        return view('interviews.index', compact('resumes', 'form_busca', 'ordem', 'cidades'));
+    }
+
+    /**
+     * Retorna a tabela de entrevistas em JSON para o carregamento via AJAX.
+     */
+    public function data(Request $request)
+    {
+        $resumes = $this->filteredInterviews($request)
+            ->paginate(50)
+            ->withPath(route('interviews.index'))
+            ->withQueryString();
+
+        return response()->json([
+            'html'         => view('interviews.partials.table', compact('resumes'))->render(),
+            'total'        => $resumes->total(),
+            'current_page' => $resumes->currentPage(),
+            'last_page'    => $resumes->lastPage(),
+        ]);
+    }
+
+    /**
+     * Monta a query de entrevistas aplicando os filtros da listagem.
+     */
+    private function filteredInterviews(Request $request)
+    {
 
         // Busca rápida por nome - sem filtros e sem restrição de idade
         if ($request->filled('form_busca')) {
@@ -40,7 +77,6 @@ class InterviewController extends Controller
                     $q->where('nome', 'like', '%' . $request->form_busca . '%');
                 });
 
-            $form_busca = $request->form_busca;
             $ordem = $request->get('ordem', 'desc');
 
             if (!in_array($ordem, ['asc', 'desc'])) {
@@ -55,10 +91,7 @@ class InterviewController extends Controller
                 $ordem
             );
 
-            $resumes = $query->paginate(50)->appends($request->all());
-            $cidades = $this->cidadeService->getCidades();
-
-            return view('interviews.index', compact('resumes', 'form_busca', 'ordem', 'cidades'));
+            return $query;
         }
 
 
@@ -70,9 +103,6 @@ class InterviewController extends Controller
                 //->whereRaw('TIMESTAMPDIFF(YEAR, data_nascimento, CURDATE()) < 23');
                 ->where('data_nascimento', '>=', now()->subYears(24)->toDateString());
            });
-
-        // Forumulario Busca - nome candidato
-        $form_busca = '';
 
 
          // Filtro por nome - Busca pelo nome do candidato
@@ -454,15 +484,7 @@ class InterviewController extends Controller
             );
 
 
-        $resumes = $query->paginate(50)->appends($request->all());
-        // Implementar paginação
-
-
-
-        $cidades = $this->cidadeService->getCidades();
-
-
-        return view('interviews.index', compact('resumes', 'form_busca', 'ordem', 'cidades'));
+        return $query;
     }
 
     public function show($id)

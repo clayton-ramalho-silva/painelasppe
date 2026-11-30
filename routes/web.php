@@ -80,6 +80,7 @@ Route::middleware(['auth', 'perf.monitor'])->group(function(){
     Route::post('/interview/resume/desassociarVaga', [InterviewController::class, 'desassociarVaga'])->name('interviews.desassociarVaga');
     Route::get('/interviews/resume/{resumeId}',[InterviewController::class, 'interviewResume'])->name('interviews.interviewResume');
     Route::put('/interviews/{jobId}/{resumeId}/status', [InterviewController::class, 'updateStatus'])->name('interviews.updateStatus');
+    Route::get('interviews/data', [InterviewController::class, 'data'])->name('interviews.data');
     Route::resource('interviews', InterviewController::class);
     Route::get('/dashboard', [DashboardControler::class, 'index'])->name('dashboard');
     Route::get('/logs', [LogController::class, 'index'])->name('logs.index');
