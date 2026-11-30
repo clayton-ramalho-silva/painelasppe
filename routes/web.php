@@ -71,6 +71,7 @@ Route::middleware(['auth', 'perf.monitor'])->group(function(){
     Route::put('/resumes/{resume}/observacoes/{historyId}', [ResumeController::class, 'updateHistory'])->name('resumes.observacoes.update');
     Route::delete('/resumes/{resume}/observacoes/{historyId}', [ResumeController::class, 'deleteHistory'])->name('resumes.observacoes.destroy');
     Route::get('/resumes/deleteTeste', [ResumeController::class, 'deleteTeste']);
+    Route::get('resumes/data', [ResumeController::class, 'data'])->name('resumes.data');
     Route::resource('resumes', ResumeController::class);
 
     // Interviews

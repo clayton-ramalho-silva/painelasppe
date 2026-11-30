@@ -31,7 +31,43 @@ class ResumeController extends Controller
 
     public function index(Request $request)
     {
+        $resumes = $this->filteredResumes($request)->paginate(50)->withQueryString();
 
+        $form_busca = $request->form_busca ?? '';
+        $ordem = $request->get('ordem', 'desc');
+
+        if (!in_array($ordem, ['asc', 'desc'])) {
+            $ordem = 'desc';
+        }
+
+        $cidades = $this->cidadeService->getCidades();
+
+        return view('resumes.index', compact('resumes', 'form_busca', 'ordem', 'cidades'));
+    }
+
+    /**
+     * Retorna a tabela de currículos em JSON para o carregamento via AJAX.
+     */
+    public function data(Request $request)
+    {
+        $resumes = $this->filteredResumes($request)
+            ->paginate(50)
+            ->withPath(route('resumes.index'))
+            ->withQueryString();
+
+        return response()->json([
+            'html'         => view('resumes.partials.table', compact('resumes'))->render(),
+            'total'        => $resumes->total(),
+            'current_page' => $resumes->currentPage(),
+            'last_page'    => $resumes->lastPage(),
+        ]);
+    }
+
+    /**
+     * Monta a query de currículos aplicando os filtros da listagem.
+     */
+    private function filteredResumes(Request $request)
+    {
         // Busca rápida por nome - sem filtros e sem restrição de idade
         if ($request->filled('form_busca')) {
             $query = Resume::with([
@@ -45,7 +81,6 @@ class ResumeController extends Controller
                     $q->where('nome', 'like', '%' . $request->form_busca . '%');
                 });
 
-            $form_busca = $request->form_busca;
             $ordem = $request->get('ordem', 'desc');
 
             if (!in_array($ordem, ['asc', 'desc'])) {
@@ -53,10 +88,8 @@ class ResumeController extends Controller
             }
 
             $query->orderBy('created_at', $ordem);
-            $resumes = $query->paginate(50)->appends($request->all());
-            $cidades = $this->cidadeService->getCidades();
 
-            return view('resumes.index', compact('resumes', 'form_busca', 'ordem', 'cidades'));
+            return $query;
         }
 
 
@@ -337,13 +370,7 @@ class ResumeController extends Controller
 
         $query->orderBy('created_at', $ordem);
 
-        // Implementar paginação
-        $resumes = $query->paginate(50)->appends($request->all()); // Ajustar o numero coforme necessário.
-
-        $cidades = $this->cidadeService->getCidades();
-
-        return view('resumes.index', compact('resumes', 'form_busca','ordem', 'cidades'));
-
+        return $query;
     }
 
     public function show(Resume $resume)
