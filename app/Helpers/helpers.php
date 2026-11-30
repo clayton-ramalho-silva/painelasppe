@@ -42,8 +42,6 @@ if (! function_exists('get_estados')) {
 if (! function_exists('get_cidades')) {
 
     function get_cidades($lista, $tipo = 1) {
-        var_dump($lista);
-        
         $opcoes = '';
         $cidades = array();
         

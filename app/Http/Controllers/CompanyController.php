@@ -12,22 +12,43 @@ class CompanyController extends Controller
 
     public function index(Request $request)
     {
-        /**
-         * Filtros: cidades, uf, status
-         */
+        $companies = $this->filteredCompanies($request)->paginate(25)->withQueryString();
 
-        
-        
+        $form_busca = $request->input('form_busca', '');
+
+        return view('companies.index', compact('companies', 'form_busca'));
+    }
+
+    /**
+     * Retorna a tabela de empresas em JSON para o carregamento via AJAX.
+     */
+    public function data(Request $request)
+    {
+        $companies = $this->filteredCompanies($request)
+            ->paginate(25)
+            ->withPath(route('companies.index'))
+            ->withQueryString();
+
+        return response()->json([
+            'html'         => view('companies.partials.table', compact('companies'))->render(),
+            'total'        => $companies->total(),
+            'current_page' => $companies->currentPage(),
+            'last_page'    => $companies->lastPage(),
+        ]);
+    }
+
+    /**
+     * Monta a query de empresas aplicando os filtros da listagem.
+     * Filtros: cidades, uf, status, nome, data.
+     */
+    private function filteredCompanies(Request $request)
+    {
         $query = Company::with(['location']);
 
-
-         $form_busca = '';
         // Filtro nome
         if ($request->filled('form_busca')){
             //dd($request->form_busca);
             $query->where('nome_fantasia', 'like', '%'. $request->form_busca . '%');
-            $form_busca = $request->form_busca;
-
         }
 
         // Filtro Nome empresa
@@ -85,9 +106,8 @@ class CompanyController extends Controller
         }
 
          $query->orderBy('created_at', 'desc');
-        $companies = $query->paginate(25);
-        
-        return view('companies.index', compact('companies', 'form_busca'));
+
+        return $query;
     }
 
     public function create()

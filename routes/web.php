@@ -83,6 +83,7 @@ Route::middleware(['auth', 'perf.monitor'])->group(function(){
     Route::get('/logs', [LogController::class, 'index'])->name('logs.index');
 
     // Company
+    Route::get('companies/data', [CompanyController::class, 'data'])->name('companies.data');
     Route::put('companies/{companyId}/status', [CompanyController::class, 'updateStatus'])->name('companies.updateStatus');
     Route::resource('companies', CompanyController::class);
 
