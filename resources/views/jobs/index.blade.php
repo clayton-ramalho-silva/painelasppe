@@ -17,7 +17,7 @@
                 </div>
             </button>
 
-            <form id="filter-form-jobs" class="dropdown-menu bloco-filtros" aria-labelledby="dropdownFiltro">
+            <form id="filter-form-jobs" class="dropdown-menu bloco-filtros" aria-labelledby="dropdownFiltroVagas">
 
                 <div class="row d-flex">
 
@@ -25,10 +25,10 @@
                         <label for="status" class="form-label">Status</label>
                         <select name="status" id="status" class="form-select">
                             <option>Todos</option>
-                            <option value="aberta" {{ request('aberta') == 'aberta' ? 'selected' : ''  }}> Aberta</option>
-                            <option value="fechada" {{ request('fechada') == 'fechada' ? 'selected' : ''  }}> Fechada</option>
-                            <option value="espera" {{ request('espera') == 'espera' ? 'selected' : ''  }}> Espera</option>
-                            <option value="cancelada" {{ request('cancelada') == 'cancelada' ? 'selected' : ''  }}> Cancelada</option>
+                            <option value="aberta" {{ request('status') == 'aberta' ? 'selected' : '' }}> Aberta</option>
+                            <option value="fechada" {{ request('status') == 'fechada' ? 'selected' : '' }}> Fechada</option>
+                            <option value="espera" {{ request('status') == 'espera' ? 'selected' : '' }}> Espera</option>
+                            <option value="cancelada" {{ request('status') == 'cancelada' ? 'selected' : '' }}> Cancelada</option>
                         </select>
                     </div>
 
@@ -75,7 +75,7 @@
                             <option>Todos</option>
                             @foreach ($recruiters as $recruiter)
                                 <option value="{{ $recruiter->name }}"
-                                    {{ is_array(request('recruiters')) && in_array($recruiter->name, request('recruiters')) ? 'selected' : '' }}    
+                                    {{ request('recruiters') == $recruiter->name ? 'selected' : '' }}
                                 > {{ $recruiter->name }}</option>
                             @endforeach
                         </select>
@@ -85,9 +85,9 @@
                         <label for="sexo" class="form-label">Gênero</label>
                         <select name="sexo" id="sexo" class="form-select">
                             <option>Todos</option>
-                            <option value="Masculino" {{request('sexo' == 'Masculino' ? 'selected' : '' )}}> Masculino</option>
-                            <option value="Feminino" {{request('sexo' == 'Feminino' ? 'selected' : '' )}}> Feminino</option>
-                            <option value="Indiferente" {{request('sexo' == 'Indiferente' ? 'selected' : '' )}}> Indiferente</option>
+                            <option value="Masculino" {{ request('sexo') == 'Masculino' ? 'selected' : '' }}> Masculino</option>
+                            <option value="Feminino" {{ request('sexo') == 'Feminino' ? 'selected' : '' }}> Feminino</option>
+                            <option value="Indiferente" {{ request('sexo') == 'Indiferente' ? 'selected' : '' }}> Indiferente</option>
                         </select>
                     </div>
 
@@ -116,10 +116,10 @@
                         <label for="informatica" class="form-label">Informática</label>
                         <select name="informatica" id="informatica" class="form-select">
                             <option>Todos</option>
-                            <option value="Básico" {{ request('informatica') == 'Básico' ? 'selected' : ' '}}> Básico</option>
-                            <option value="Intermediário" {{ request('informatica') == 'Intermediário' ? 'selected' : ' '}}> Intermediário</option>
-                            <option value="Avançado" {{ request('informatica') == 'Avançado' ? 'selected' : ' '}}> Avançado</option>
-                            <option value="Nenhum" {{ request('informatica') == 'Nenhum' ? 'selected' : ' '}}> Nenhum</option>
+                            <option value="Básico" {{ request('informatica') == 'Básico' ? 'selected' : '' }}> Básico</option>
+                            <option value="Intermediário" {{ request('informatica') == 'Intermediário' ? 'selected' : '' }}> Intermediário</option>
+                            <option value="Avançado" {{ request('informatica') == 'Avançado' ? 'selected' : '' }}> Avançado</option>
+                            <option value="Nenhum" {{ request('informatica') == 'Nenhum' ? 'selected' : '' }}> Nenhum</option>
                         </select>
                     </div>
 
@@ -128,10 +128,10 @@
                         <label for="ingles" class="form-label">Inglês</label>
                         <select name="ingles" id="ingles" class="form-select">
                             <option>Todos</option>
-                            <option value="Básico" {{ request('ingles') == 'Básico' ? 'selected' : ' '}}> Básico</option>
-                            <option value="Intermediário" {{ request('ingles') == 'Básico' ? 'selected' : ' '}}> Intermediário</option>
-                            <option value="Avançado" {{ request('ingles') == 'Básico' ? 'selected' : ' '}}> Avançado</option>
-                            <option value="Nenhum" {{ request('ingles') == 'Básico' ? 'selected' : ' '}}> Nenhum</option>
+                            <option value="Básico" {{ request('ingles') == 'Básico' ? 'selected' : '' }}> Básico</option>
+                            <option value="Intermediário" {{ request('ingles') == 'Intermediário' ? 'selected' : '' }}> Intermediário</option>
+                            <option value="Avançado" {{ request('ingles') == 'Avançado' ? 'selected' : '' }}> Avançado</option>
+                            <option value="Nenhum" {{ request('ingles') == 'Nenhum' ? 'selected' : '' }}> Nenhum</option>
                         </select>
                     </div>
 
@@ -141,8 +141,8 @@
                         <select name="company" id="company_id" class="form-select" >
                             <option>Todas</option>
                             @foreach ($companies as $company)
-                                <option value="{{ $company->nome_fantasia }}" 
-                                    {{ is_array(request('company')) && in_array($company->nome_fantasia, request('company')) ? 'selected' : '' }}    
+                                <option value="{{ $company->nome_fantasia }}"
+                                    {{ request('company') == $company->nome_fantasia ? 'selected' : '' }}
                                 > {{ $company->nome_fantasia }}</option>
                             @endforeach
                         </select>
@@ -211,7 +211,7 @@
 
 <div class="bloco-filtros-ativos">
 
-    Filtros ativos <span></span>
+    Filtros ativos <span class="filtros-ativos-lista"></span>
 
 </div>
 
@@ -221,150 +221,8 @@
 
         <h4>Vagas em Destaque</h4>
 
-        <div class="table-container lista-vagas">
-            @php
-                $isAdmin = Auth::user()->role == 'admin' ? true : false;                        
-            @endphp
-            <ul class="tit-lista">
-                <li class="col1 sortable" data-column="empresa" data-type="text">Empresa</li>
-                <li class="col2 sortable" data-column="area" data-type="text">Área</li>
-                <li class="col3 sortable" data-column="titulo" data-type="text">CBO</li>
-                <li class="col4 sortable" data-column="vagas" data-type="text">Vagas</li>
-                <li class="col5 sortable" data-column="associador" data-type="text">Associador</li>
-                <li class="col5 sortable" data-column="recrutador" data-type="text">Recrutador</li>
-                <li class="col6 sortable" data-column="inicio_processo" data-type="date" >Início</li>
-                <li class="col7 sortable" data-column="fim_processo" data-type="date" >Fim</li>
-                <li class="col8 sortable" data-column="data_entrevista" data-type="date">Data Entrevista Empresa</li>
-                <li class="col9 sortable" data-column="status" data-type="text">Status</li>
-                 @if ($isAdmin)
-                    <li class="col10">Ações</li>                            
-                @endif 
-            </ul>
-
-            @if ($jobs->count() > 0)
-
-            @foreach ($jobs as $job)
-                {{-- <a href="{{ route('jobs.edit', $job) }}"> --}}
-                     <ul class="row-list" onclick="window.open('{{ route('jobs.edit', $job) }}', '_blank')" title="Ver vaga"> 
-                    {{-- <ul> --}}
-                        <li class="col1">
-                            @if ($job->company->logotipo)
-                                <b>Empresa</b>
-                                @if (file_exists(public_path('documents/companies/images/'.$job->company->logotipo)))
-                                    <img src="{{ asset("documents/companies/images/{$job->company->logotipo}") }}" alt="{{ $job->company->nome_fantasia }}" title="{{ $job->company->nome_fantasia }}">
-                                @else
-                                    <svg class="ico-lista" xmlns="http://www.w3.org/2000/svg" data-aa="{{ asset("documents/companies/images/{$job->company->logotipo}") }}" viewBox="0 0 24 24"><g><path fill="none" d="M0 0h24v24H0z"></path><path d="M3 19V5.7a1 1 0 0 1 .658-.94l9.671-3.516a.5.5 0 0 1 .671.47v4.953l6.316 2.105a1 1 0 0 1 .684.949V19h2v2H1v-2h2zm2 0h7V3.855L5 6.401V19zm14 0v-8.558l-5-1.667V19h5z"></path></g></svg>
-                                @endif
-                            @else
-                                <svg class="ico-lista" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g><path fill="none" d="M0 0h24v24H0z"></path><path d="M3 19V5.7a1 1 0 0 1 .658-.94l9.671-3.516a.5.5 0 0 1 .671.47v4.953l6.316 2.105a1 1 0 0 1 .684.949V19h2v2H1v-2h2zm2 0h7V3.855L5 6.401V19zm14 0v-8.558l-5-1.667V19h5z"></path></g></svg>
-                            @endif
-                            <span>
-                                <strong>{{ $job->company->nome_fantasia }}</strong>
-                            </span>
-                        </li>
-                        {{-- Este campo represnta o Campo Área com texto livre --}}
-                         <li class="col2">
-                            <b>Área</b>
-                            {!! limite($job->setor, 28) !!}
-                        </li>
-                        {{-- Este campo represnta o Setor select --}}
-                        <li class="col3">
-                            <b>Título</b>                            
-                            {!! limite($job->exibirCBO(), 28) !!} 
-                        </li>
-                        <li class="col4" data-bs-toggle="tooltip" data-bs-placement="top" title="Preenchidas/Disponíveis">
-                            <b>Vagas</b>
-                            {{ $job->filled_positions }} / {{ $job->qtd_vagas }}
-                        </li>
-                        <li class="col5">
-                            @if ($job->recruiters()->exists())
-                            @foreach ($job->recruiters as $recruiter)                            
-                                {{-- pivot->associator retorna o User que fez a associação --}}
-                                {{ $recruiter->pivot->associator?->name ?? '—' }}                                    
-                            @endforeach
-                            @endif
-                        </li>
-
-                        <li class="col5">
-                            <b>Recrutador</b>
-                            @if ($job->recruiters()->exists())
-                            @foreach ($job->recruiters as $recruiter)
-                            {{ $recruiter->name }}
-                            @endforeach
-                            @else
-                            Nenhum recrutador associado
-                            @endif
-                        </li>
-                        <li class="col6">
-                            <b>Início</b>
-                            @if (!$job->data_inicio_contratacao)
-                                Processo não iniciado
-                            @else
-                                {{ $job->data_inicio_contratacao->format('d/m/Y') }}
-
-                            @endif
-                        </li>
-                        <li class="col7">
-                            <b>Fim</b>
-                            @if ($job->data_fim_contratacao && $job->data_fim_contratacao !== null)
-                                {{ $job->data_fim_contratacao->format('d/m/Y') }}
-
-                            @elseif (!$job->data_inicio_contratacao)
-
-                            @else
-                                Em andamento
-                            @endif
-                        </li>
-                        <li class="col8">
-                            {{$job->data_entrevista_empresa ? $job->data_entrevista_empresa->format('d/m/Y') : '' }}
-                        </li>
-                        <li class="col9">
-                            <b>Status</b>
-                            @switch($job->status)
-                                @case('aberta')
-                                    <i title="Aberta" class="status-aberta"></i>        
-                                    @break
-                                @case('fechada')
-                                    <i title="Fechada" class="status-fechada"></i>              
-                                    @break
-                                @case('cancelada')
-                                    <i title="Cancelada" class="status-cancelada"></i>        
-                                    @break
-                                @case('espera')
-                                    <i title="Espera" class="status-espera"></i>        
-                                    @break
-                            
-                                @default
-                                    
-                            @endswitch                            
-                       
-                        </li>
-                        @if ($isAdmin) 
-                        <li class="col10">
-                            <form action="{{ route('jobs.destroy', $job->id) }}" method="post">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn-deletar-entidades" data-bs-toggle="tooltip" data-bs-placement="top" title="Deletar Vaga" onclick="event.preventDefault(); if(confirm('Tem certeza que deseja excluir esta Vaga? ')){this.closest('form').submit()}">
-                                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" class="css-i6dzq1"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
-                                   
-                                </button>
-                            </form>
-                        </li>
-                        @endif 
-
-                    </ul>
-                {{-- </a> --}}
-                @endforeach
-
-            @else
-            <span class="sem-resultado">Nenhuma vaga encontrada</span>
-            @endif
-
-        </div>
-        <!-- No final da página, após a tabela ou lista de currículos -->
-        <div class="pagination-wrapper mt-3">
-            {{ $jobs->appends(request()->query())->links('vendor.pagination.custom') }}
-            <p class="pagination-info">Mostrando {{ $jobs->firstItem() }} a {{ $jobs->lastItem() }} de {{ $jobs->total() }} currículos</p>
+        <div id="jobs-table">
+            @include('jobs.partials.table', ['jobs' => $jobs])
         </div>
 
     </article>
@@ -385,116 +243,218 @@
 @push('scripts-custom')
 <script src="{{ asset('js/jquery.mask.js') }}"></script>
 <script>
-    // var envio   = '',
-    //     filtros = [];
-
 $(document).ready(function() {
 
-    $('#min_salario').mask('#.##0,00', {reverse: true});
-    $('#max_salario').mask('#.##0,00', {reverse: true});
+    $('#min_salario').mask('#.##0,00', { reverse: true });
+    $('#max_salario').mask('#.##0,00', { reverse: true });
 
-    $('button').on('click', function(){
-        envio = $(this).val();
-
-        if(envio === 'limpar'){
-            $('.form-check-input').prop('checked', true);
-            $('#cidade').val('');
-            $('#uf').val('Todos').select2();
-        }
-
-    });
-
-    $('#status').select2({
-        placeholder: "Selecione",
-    });
-    $('#filtro_data').select2({
-        placeholder: "Selecione",
-    });
-    $('#cbo').select2({
-        placeholder: "Selecione",
-    });
-    $('#recruiters').select2({
-        placeholder: "Selecione",
-    });
-    $('#sexo').select2({
-        placeholder: "Selecione",
-    });
-    $('#cidade').select2({
-        placeholder: "Selecione",
-    });
-    $('#uf').select2({
-        placeholder: "Selecione",
-    });
-    $('#informatica').select2({
-        placeholder: "Selecione",
-    });
-    $('#ingles').select2({
-        placeholder: "Selecione",
-    });
-    $('#company_id').select2({
+    $('#status, #filtro_data, #cbo, #recruiters, #sexo, #cidade, #uf, #informatica, #ingles, #company_id').select2({
         placeholder: "Selecione",
     });
 
-    // if(envio === 'limpar'){
-    //     $('.bloco-filtros-ativos').slideUp(150);
-    //     setTimeout(function(){
-    //         $('.bloco-filtros-ativos span').html('');
-    //     }, 170);
-    // }
-
-    // $('#filter-form-jobs').on('submit', function(e) {
-
-    //     e.preventDefault();
-    //     let formData = (envio === 'filtrar') ? $(this).serialize() : '';
-
-    //     get_form_filters($(this).serializeArray());
-
-    //     $.ajax({
-    //         url: "{{ route('jobs.index') }}",
-    //         type: "GET",
-    //         data: formData,
-    //         success: function(response) {
-    //             $('.table-container').html($(response).find('.table-container').html());
-    //             $('.dropdown-menu').removeClass('show');
-    //         },
-    //         error: function(xhr, status, error) {
-    //             console.error("Erro ao buscar dados:", error);
-    //         }
-    //     });
-
-    // });  
-
-
-     // Botão limpar - redireciona para URL sem parâmetros
-    $('button[name="limpar"]').on('click', function(e){
-        e.preventDefault();
-        window.location.href = "{{ route('resumes.index') }}";
-    });
-
-    // Atualiza filtros ativos quando a página carrega
+    // Deixa o formulário e os badges coerentes com os filtros da URL
+    syncFormWithFilters();
     updateActiveFilters();
 
+    // Filtro via AJAX: atualiza apenas a tabela, sem recarregar a página
+    $('#filter-form-jobs').on('submit', function(e) {
+
+        e.preventDefault();
+
+        let query = serializeJobFilters();
+
+        loadJobs("{{ route('jobs.index') }}" + (query ? '?' + query : ''), query);
+
+    });
+
+    // Paginação via AJAX, sem recarregar a página
+    $(document).on('click', '#jobs-table .pagination a', function(e) {
+
+        e.preventDefault();
+
+        loadJobs($(this).attr('href'));
+
+    });
+
+    // Mantém o conteúdo coerente ao usar voltar/avançar do navegador
+    $(window).on('popstate', function() {
+        window.location.reload();
+    });
 
 });
+
+// Carrega a tabela e a paginação de vagas via AJAX
+function loadJobs(url, query) {
+
+    if (query === undefined) {
+        let index = url.indexOf('?');
+        query = index !== -1 ? url.substring(index + 1) : '';
+    }
+
+    let $container = $('#jobs-table');
+
+    $container.addClass('carregando');
+
+    $.ajax({
+        url: "{{ route('jobs.data') }}",
+        type: "GET",
+        data: query,
+        dataType: "json",
+        cache: false,
+        success: function(response) {
+            $container.html(response.html);
+
+            window.history.pushState(null, '', url);
+
+            syncFormWithFilters();
+            updateActiveFilters();
+            window.reinitTableSorter();
+
+            $('.dropdown-menu').removeClass('show');
+            $('#dropdownFiltroVagas').attr('aria-expanded', 'false');
+        },
+        error: function(xhr, status, error) {
+            console.error("Erro ao buscar vagas:", error, xhr.responseText);
+        },
+        complete: function() {
+            $container.removeClass('carregando');
+        }
+    });
+
+}
+
+// Monta a querystring apenas com os filtros preenchidos
+function serializeJobFilters() {
+    let params = new URLSearchParams();
+
+    $('#filter-form-jobs').find('input, select').each(function () {
+        let name = $(this).attr('name');
+
+        if (!name) {
+            return;
+        }
+
+        if (this.type === 'checkbox' || this.type === 'radio') {
+            if (this.checked) {
+                params.append(name, this.value);
+            }
+            return;
+        }
+
+        let value = $(this).val();
+
+        if (Array.isArray(value)) {
+            value.forEach(function (item) {
+                if (item && item !== 'Todos' && item !== 'Todas') {
+                    params.append(name, item);
+                }
+            });
+            return;
+        }
+
+        if (value && value !== 'Todos' && value !== 'Todas') {
+            params.append(name, value);
+        }
+    });
+
+    return params.toString();
+}
+
+// Formata uma data Y-m-d para d/m/Y
+function formatFilterDate(value) {
+    let parts = String(value).split('-');
+    return parts.length === 3 ? parts[2] + '/' + parts[1] + '/' + parts[0] : value;
+}
+
+// Rótulo amigável de cada filtro ativo
+function filterLabel(key, value) {
+    switch (key) {
+        case 'status': {
+            let labels = { aberta: 'Aberta', fechada: 'Fechada', espera: 'Espera', cancelada: 'Cancelada' };
+            return 'Status: ' + (labels[value] || value);
+        }
+        case 'setor':
+            return 'Área: ' + value;
+        case 'cbo':
+            return 'CBO: ' + value;
+        case 'recruiters':
+            return 'Recrutador: ' + value;
+        case 'sexo':
+            return 'Gênero: ' + value;
+        case 'cidade':
+            return 'Cidade: ' + value;
+        case 'uf':
+            return 'UF: ' + value;
+        case 'informatica':
+            return 'Informática: ' + value;
+        case 'ingles':
+            return 'Inglês: ' + value;
+        case 'company':
+            return 'Empresa: ' + value;
+        case 'min_salario':
+            return 'Salário mín.: ' + value;
+        case 'max_salario':
+            return 'Salário máx.: ' + value;
+        case 'filtro_data':
+            return 'Últimos ' + value + ' dias';
+        case 'data_min':
+            return 'Entrevista de: ' + formatFilterDate(value);
+        case 'data_max':
+            return 'Entrevista até: ' + formatFilterDate(value);
+        default:
+            return key + ': ' + value;
+    }
+}
+
+// Seleciona um valor no select (ou o padrão, se a opção não existir)
+function setSelectValue(selector, value, fallback) {
+    let $select = $(selector);
+
+    $select.val(value);
+
+    if ($select.val() === null) {
+        $select.val(fallback);
+    }
+
+    $select.trigger('change.select2');
+}
+
+// Deixa o formulário coerente com os filtros da URL atual
+function syncFormWithFilters() {
+    let params = new URLSearchParams(window.location.search);
+
+    setSelectValue('#status', params.get('status') || 'Todos', 'Todos');
+    setSelectValue('#filtro_data', params.get('filtro_data') || 'Todas', 'Todas');
+    setSelectValue('#cbo', params.get('cbo') || 'Todos', 'Todos');
+    setSelectValue('#recruiters', params.get('recruiters') || 'Todos', 'Todos');
+    setSelectValue('#sexo', params.get('sexo') || 'Todos', 'Todos');
+    setSelectValue('#cidade', params.get('cidade') || 'Todas', 'Todas');
+    setSelectValue('#uf', params.get('uf') || 'Todos', 'Todos');
+    setSelectValue('#informatica', params.get('informatica') || 'Todos', 'Todos');
+    setSelectValue('#ingles', params.get('ingles') || 'Todos', 'Todos');
+    setSelectValue('#company_id', params.get('company') || 'Todas', 'Todas');
+
+    $('#setor').val(params.get('setor') || '');
+    $('#min_salario').val(params.get('min_salario') || '');
+    $('#max_salario').val(params.get('max_salario') || '');
+    $('#data_min').val(params.get('data_min') || '');
+    $('#data_max').val(params.get('data_max') || '');
+}
 
 // Função para mostrar filtros ativos
 function updateActiveFilters(){
     let params = new URLSearchParams(window.location.search);
     let activeFilters = [];
-    let filtersContainer = $('.bloco-filtros-ativos span');
+    let filtersContainer = $('.bloco-filtros-ativos .filtros-ativos-lista');
     filtersContainer.empty(); // Limpa os filtros anteriores
 
-    params.forEach((value, key) => {
-        // Ignora parâmetros de paginação e vazios
-        if( key !== 'page' && value && value !== 'Todos' && value !== 'Todas'){
-            // Para arrays (selects múltiplos)
-            if (key.endsWith('[]')){
-                //activeFilters.push(createFilterBadge(key.replace('[]', ''), value));
-                activeFilters.push(createFilterBadge(key, value));
-            } else {
-                activeFilters.push(createFilterBadge(key, value));
-            }
+    params.forEach((value, paramKey) => {
+        // Ignora parâmetros de paginação e filtros sem valor
+        if( paramKey === 'page' || !value || value === 'Todos' || value === 'Todas'){
+            return;
         }
+
+        activeFilters.push(createFilterBadge(paramKey, value, filterLabel(paramKey, value)));
     });
 
     if(activeFilters.length > 0) {
@@ -506,49 +466,50 @@ function updateActiveFilters(){
 }
 
 // Cria um badge para cada filtro com botão de remover
-function createFilterBadge(key, value) {
+function createFilterBadge(key, value, label) {
     // Cria um elemento span para o badge
     let badge = $('<span class="filter-badge"></span>');
 
-    // Adiciona o valor do filtro
-    badge.append(document.createTextNode(value));
+    // Adiciona o rótulo do filtro
+    badge.append($('<span class="filter-badge-texto"></span>').text(label));
 
-    // Adciona o botão de remover (x)
-    let removeBtn = $('<button class="remove-filter" data-key="'+key+'" data-value="'+value+'">x</button>');
+    // Adiciona o botão de remover (x)
+    let removeBtn = $('<button type="button" class="remove-filter" title="Remover filtro" aria-label="Remover filtro"><span aria-hidden="true">&times;</span></button>');
+
+    removeBtn.data('key', key).data('value', value);
+
     badge.append(removeBtn);
 
     return badge;
 }
 
-// Remove um filtro especifico e recarrega a pagina
-$(document).on('click', '.remove-filter', function(){
-    let key = $(this).data('key');
-    let value = $(this).data('value');
-    let url = new URL(window.location.href);
-    let params = new URLSearchParams(url.search);
+// Remove apenas o filtro clicado e recarrega a tabela via AJAX
+$(document).on('click', '.remove-filter', function(e){
+    e.preventDefault();
 
-    // Para filtros multiplos (array)
-    if (key.endsWith('[]')){
-        let currentValues = params.getAll(key);
-        let newValues = currentValues.filter(v => v !== value);
+    let key   = String($(this).data('key')),
+        value = String($(this).data('value')),
+        params = new URLSearchParams(window.location.search),
+        remaining = new URLSearchParams();
 
-        // Remove o parametro completamente se não houver mais valores
-        params.delete(key);
-        newValues.forEach(v => params.append(key, v));
-    }
-    // Para filtro simples
-    else {
-        params.delete(key);
-    }
+    params.forEach(function (paramValue, paramKey) {
+        // Volta para a primeira página ao remover um filtro
+        if (paramKey === 'page') {
+            return;
+        }
 
-    // Remove também a página para voltar a primeira
-    params.delete('paga');
+        // Remove somente o valor clicado, preservando os demais filtros
+        if (paramKey === key && paramValue === value) {
+            return;
+        }
 
-    // Atualiza a URL e recarrega
-    window.location.href = url.pathname + '?' + params.toString();
+        remaining.append(paramKey, paramValue);
+    });
 
+    let query = remaining.toString();
+
+    loadJobs("{{ route('jobs.index') }}" + (query ? '?' + query : ''), query);
 });
-
 
 
 ////////// //////// SISTEMA DE ORDENAÇÃO /////////////////
@@ -558,101 +519,101 @@ class TableSorter {
         this.headerRow = this.container.querySelector('.tit-lista');
         this.dataRows = Array.from(this.container.querySelectorAll('ul:not(.tit-lista)'));
         this.currentSort = { column: null, direction: null };
-        
+
         this.init();
     }
-    
+
     init() {
         // Adicionar event listeners para cada coluna ordenável
         const sortableHeaders = this.headerRow.querySelectorAll('.sortable');
-        
+
         sortableHeaders.forEach(header => {
             header.addEventListener('click', (e) => {
                 this.handleSort(e.target);
             });
         });
     }
-    
+
     handleSort(clickedHeader) {
         const column = clickedHeader.dataset.column;
         const dataType = clickedHeader.dataset.type || 'text';
-        
+
         // Determinar direção da ordenação
         let direction = 'asc';
         if (this.currentSort.column === column) {
             direction = this.currentSort.direction === 'asc' ? 'desc' : 'asc';
         }
-        
+
         // Remover classes de ordenação de todos os headers
         this.headerRow.querySelectorAll('.sortable').forEach(h => {
             h.classList.remove('asc', 'desc');
         });
-        
+
         // Adicionar classe ao header atual
         clickedHeader.classList.add(direction);
-        
+
         // Realizar a ordenação
         this.sortData(column, direction, dataType);
-        
+
         // Atualizar estado atual
         this.currentSort = { column, direction };
     }
-    
+
     sortData(column, direction, dataType) {
         // Adicionar classe visual durante ordenação
         this.container.classList.add('sorting');
-        
+
         const columnIndex = this.getColumnIndex(column);
-        
+
         // Ordenar os dados
         this.dataRows.sort((a, b) => {
             const aValue = this.getCellValue(a, columnIndex);
             const bValue = this.getCellValue(b, columnIndex);
-            
+
             let comparison = this.compareValues(aValue, bValue, dataType);
-            
+
             return direction === 'desc' ? -comparison : comparison;
         });
-        
+
         // Reordenar os elementos no DOM
         setTimeout(() => {
             this.dataRows.forEach(row => {
                 this.container.appendChild(row);
             });
-            
+
             // Remover classe visual
             this.container.classList.remove('sorting');
         }, 100);
     }
-    
+
     getColumnIndex(column) {
         const headers = Array.from(this.headerRow.children);
         return headers.findIndex(header => header.dataset.column === column);
     }
-    
+
     getCellValue(row, columnIndex) {
         const cell = row.children[columnIndex];
         if (!cell) return '';
-        
+
         // Para colunas com estrutura complexa (como nome com badge)
         if (cell.querySelector('.info-nome strong')) {
             return cell.querySelector('.info-nome strong').textContent.trim();
         }
-        
+
         // Para colunas com ícones de status
-        if (cell.textContent.includes('Disponível')) return 'Disponível';
-        if (cell.textContent.includes('Em processo')) return 'Em processo';
-        if (cell.textContent.includes('Contratado')) return 'Contratado';
-        if (cell.textContent.includes('Inativo')) return 'Inativo';
-        
+        if (cell.textContent.includes('Aberta')) return 'Aberta';
+        if (cell.textContent.includes('Fechada')) return 'Fechada';
+        if (cell.textContent.includes('Espera')) return 'Espera';
+        if (cell.textContent.includes('Cancelada')) return 'Cancelada';
+
         return cell.textContent.trim();
     }
-    
+
     compareValues(a, b, dataType) {
         if (a === '' && b === '') return 0;
         if (a === '') return 1;
         if (b === '') return -1;
-        
+
         switch (dataType) {
             case 'date':
                 return this.compareDates(a, b);
@@ -660,13 +621,13 @@ class TableSorter {
                 return this.compareNumbers(a, b);
             case 'text':
             default:
-                return a.localeCompare(b, 'pt-BR', { 
-                    numeric: true, 
-                    sensitivity: 'base' 
+                return a.localeCompare(b, 'pt-BR', {
+                    numeric: true,
+                    sensitivity: 'base'
                 });
         }
     }
-    
+
     compareDates(a, b) {
         // Converte datas no formato DD/MM/YYYY para objeto Date
         const parseDate = (dateStr) => {
@@ -677,13 +638,13 @@ class TableSorter {
             }
             return new Date(dateStr);
         };
-        
+
         const dateA = parseDate(a);
         const dateB = parseDate(b);
-        
+
         return dateA.getTime() - dateB.getTime();
     }
-    
+
     compareNumbers(a, b) {
         const numA = parseFloat(a.replace(/[^\d.-]/g, '')) || 0;
         const numB = parseFloat(b.replace(/[^\d.-]/g, '')) || 0;
@@ -694,7 +655,7 @@ class TableSorter {
 // Inicializar o sistema de ordenação quando o DOM estiver carregado
 document.addEventListener('DOMContentLoaded', function() {
     const sorter = new TableSorter('.lista-vagas');
-    
+
     console.log('Sistema de ordenação inicializado!');
 });
 
@@ -704,7 +665,6 @@ window.reinitTableSorter = function() {
 };
 
 ////// FIM SISTEMA DE ORDENAÇÃO ///////
-
 
 </script>
 @endpush
@@ -907,6 +867,64 @@ window.reinitTableSorter = function() {
     padding: 8px 20px;
 }
 
+/* Estado de carregamento das requisições AJAX */
+#jobs-table.carregando{
+    opacity: 0.5;
+    pointer-events: none;
+    transition: opacity 0.2s ease-in-out;
+}
+
+/* Badges dos filtros ativos */
+.bloco-filtros-ativos .filter-badge{
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 3px 6px 3px 0;
+    padding: 4px 4px 4px 12px;
+    background-color: #FFFFFF;
+    border: 1px solid #E0E0E0;
+    border-radius: 999px;
+    color: #333333;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: normal;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .06);
+    transition: all .2s ease-in-out;
+}
+
+.bloco-filtros-ativos .filter-badge:hover{
+    border-color: #0d6efd;
+    box-shadow: 0 1px 4px rgba(13, 110, 253, .25);
+}
+
+.bloco-filtros-ativos .filter-badge .remove-filter{
+    position: static;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    margin: 0;
+    background-color: #F2F2F2;
+    border-radius: 50%;
+    color: #777777;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1;
+    cursor: pointer;
+    transition: all .2s ease-in-out;
+}
+
+.bloco-filtros-ativos .filter-badge .remove-filter span{
+    line-height: 1;
+}
+
+.bloco-filtros-ativos .filter-badge .remove-filter:hover{
+    background-color: #dc3545;
+    color: #FFFFFF;
+}
 
 </style>
 @endpush

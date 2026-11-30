@@ -57,6 +57,7 @@ Route::middleware(['auth', 'perf.monitor'])->group(function(){
     Route::post('/jobs/storeHistory/{jobId}',[JobController::class, 'storeHistory'])->name('jobs.storeHistory');
     Route::put('/jobs/{jobId}/status', [JobController::class, 'updateStatus'])->name('jobs.updateStatus');
     Route::post('/jobs/{jobId}/associateRecruiter',[JobController::class, 'associateRecruiter'])->name('jobs.associateRecruiter');
+    Route::get('jobs/data', [JobController::class, 'data'])->name('jobs.data');
     Route::resource('jobs', JobController::class);
 
     // Selections
