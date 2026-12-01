@@ -345,5 +345,35 @@ class CompanyController extends Controller
         return redirect()->back()->with('success', 'Status atualizado com sucesso!');
     }
 
+    /**
+     * Listagem de empresas em JSON para consumo por aplicativos (mobile).
+     */
+    public function apiIndex(Request $request)
+    {
+        $perPage = max(1, min((int) $request->get('per_page', 25), 100));
+
+        $companies = $this->filteredCompanies($request)
+            ->paginate($perPage)
+            ->withQueryString();
+
+        return response()->json([
+            'data' => $companies->items(),
+            'meta' => [
+                'current_page' => $companies->currentPage(),
+                'last_page'    => $companies->lastPage(),
+                'per_page'     => $companies->perPage(),
+                'total'        => $companies->total(),
+                'from'         => $companies->firstItem(),
+                'to'           => $companies->lastItem(),
+            ],
+            'links' => [
+                'first' => $companies->url(1),
+                'last'  => $companies->url($companies->lastPage()),
+                'prev'  => $companies->previousPageUrl(),
+                'next'  => $companies->nextPageUrl(),
+            ],
+        ]);
+    }
+
 
 }

@@ -292,5 +292,39 @@ class AuthController extends Controller
         return redirect()->route('users.index')->with('success', 'Usuário excluído com sucesso!');
     }
 
+    /**
+     * Autenticação para aplicativos (mobile): retorna token Sanctum.
+     */
+    public function apiLogin(Request $request)
+    {
+        $credentials = $request->validate([
+            'email'    => 'required|email',
+            'password' => 'required',
+        ]);
+
+        $user = User::where('email', $credentials['email'])->first();
+
+        if (!$user || $user->status != 1 || !\Illuminate\Support\Facades\Hash::check($credentials['password'], $user->password)) {
+            return response()->json(['message' => 'Credenciais inválidas.'], 401);
+        }
+
+        $token = $user->createToken('mobile')->plainTextToken;
+
+        return response()->json([
+            'token' => $token,
+            'user'  => $user,
+        ]);
+    }
+
+    /**
+     * Logout do aplicativo (mobile): revoga o token atual.
+     */
+    public function apiLogout(Request $request)
+    {
+        $request->user()?->currentAccessToken()?->delete();
+
+        return response()->json(['message' => 'Logout realizado com sucesso.']);
+    }
+
 
 }

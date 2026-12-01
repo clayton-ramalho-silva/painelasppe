@@ -1030,4 +1030,34 @@ class InterviewController extends Controller
             }
         }
     }
+
+    /**
+     * Listagem de entrevistas (currículos entrevistados) em JSON para consumo por aplicativos (mobile).
+     */
+    public function apiIndex(Request $request)
+    {
+        $perPage = max(1, min((int) $request->get('per_page', 50), 100));
+
+        $resumes = $this->filteredInterviews($request)
+            ->paginate($perPage)
+            ->withQueryString();
+
+        return response()->json([
+            'data' => $resumes->items(),
+            'meta' => [
+                'current_page' => $resumes->currentPage(),
+                'last_page'    => $resumes->lastPage(),
+                'per_page'     => $resumes->perPage(),
+                'total'        => $resumes->total(),
+                'from'         => $resumes->firstItem(),
+                'to'           => $resumes->lastItem(),
+            ],
+            'links' => [
+                'first' => $resumes->url(1),
+                'last'  => $resumes->url($resumes->lastPage()),
+                'prev'  => $resumes->previousPageUrl(),
+                'next'  => $resumes->nextPageUrl(),
+            ],
+        ]);
+    }
 }
