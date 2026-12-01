@@ -490,5 +490,35 @@ class JobController extends Controller
 
     }
 
+    /**
+     * Listagem de vagas em JSON para consumo por aplicativos (mobile).
+     */
+    public function apiIndex(Request $request)
+    {
+        $perPage = max(1, min((int) $request->get('per_page', 25), 100));
+
+        $jobs = $this->filteredJobs($request)
+            ->paginate($perPage)
+            ->withQueryString();
+
+        return response()->json([
+            'data' => $jobs->items(),
+            'meta' => [
+                'current_page' => $jobs->currentPage(),
+                'last_page'    => $jobs->lastPage(),
+                'per_page'     => $jobs->perPage(),
+                'total'        => $jobs->total(),
+                'from'         => $jobs->firstItem(),
+                'to'           => $jobs->lastItem(),
+            ],
+            'links' => [
+                'first' => $jobs->url(1),
+                'last'  => $jobs->url($jobs->lastPage()),
+                'prev'  => $jobs->previousPageUrl(),
+                'next'  => $jobs->nextPageUrl(),
+            ],
+        ]);
+    }
+
 
 }
