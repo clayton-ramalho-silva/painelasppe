@@ -951,6 +951,17 @@ $('#cbo').select2({
     placeholder: "Selecione",
 });
 
+function showFlashMessage(type, message) {
+    var alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
+    var $alert = $('<div class="alert ' + alertClass + ' d-flex align-items-center" role="alert" style="margin-bottom: 15px;"></div>');
+    $alert.text(message);
+    $('.container-form-create').prepend($alert);
+
+    setTimeout(function() {
+        $alert.fadeOut(300, function() { $(this).remove(); });
+    }, 4000);
+}
+
 $("#form-jobs").validate({
     ignore: [],
     rules:{
@@ -969,6 +980,35 @@ $("#form-jobs").validate({
         beneficios:"required",
         informatica:"required",
         ingles:"required",
+    },
+    submitHandler: function(form) {
+        var $form = $(form);
+
+        $.ajax({
+            url: $form.attr('action'),
+            type: 'POST',
+            data: new FormData(form),
+            processData: false,
+            contentType: false,
+            headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+            success: function(response) {
+                showFlashMessage('success', (response && response.message) ? response.message : 'Vaga atualizada com sucesso');
+            },
+            error: function(xhr) {
+                var msg = 'Erro ao atualizar vaga.';
+                if (xhr.responseJSON) {
+                    if (xhr.responseJSON.message) {
+                        msg = xhr.responseJSON.message;
+                    } else if (xhr.responseJSON.errors) {
+                        var first = Object.values(xhr.responseJSON.errors)[0];
+                        msg = Array.isArray(first) ? first[0] : msg;
+                    }
+                }
+                showFlashMessage('danger', msg);
+            }
+        });
+
+        return false;
     }
 });
 

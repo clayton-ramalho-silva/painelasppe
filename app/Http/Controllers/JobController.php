@@ -336,6 +336,14 @@ class JobController extends Controller
         // Salvar Log de atualização
         $this->logAction('update', 'jobs', $job->id, 'Job atualizado com sucesso.');
 
+        // Resposta para requisições AJAX: mantém na página sem recarregar
+        if (request()->ajax() || request()->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Vaga atualizada com sucesso',
+            ]);
+        }
+
         return redirect()->back()->with('success', 'Vaga atualizada com sucesso');
     }
 

@@ -273,8 +273,16 @@ class CompanyController extends Controller
 
 
 
-        // Salvando Log de criação
+        // Salvando Log de atualização
         $this->logAction('update', 'companies', $company->id, 'Empresa atualizada com sucesso.');
+
+        // Resposta para requisições AJAX: mantém na página sem recarregar
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Empresa atualizada com sucesso!',
+            ]);
+        }
 
         return redirect()->route('companies.index')->with('success', 'Empresa atualizada com sucesso!');
     }
