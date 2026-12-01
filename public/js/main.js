@@ -202,32 +202,6 @@ $(".btMenuRes").click(function(){
 
 });
 
-$('#filter-form-users').on('submit', function(e) {
-
-    console.dir('aaa');
-
-    e.preventDefault();
-    let formData = (envio === 'filtrar') ? $(this).serialize() : '';
-
-    get_form_filters($(this).serializeArray());
-
-    $.ajax({
-        url: "{{ route('users.index') }}",
-        type: "GET",
-        data: formData,
-        success: function(response) {
-            $('.table-container').html($(response).find('.table-container').html());
-            $('.dropdown-menu').removeClass('show');
-        },
-        error: function(xhr, status, error) {
-            console.error("Erro ao buscar dados:", error);
-        }
-    });
-
-});
-
-
-
 ////////////////////////////////////////////////////////////////////////////////////////////////
 /* Campo oculto CNH */
 function toggleTipoCnh() {
