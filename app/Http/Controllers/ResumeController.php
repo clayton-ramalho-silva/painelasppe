@@ -597,6 +597,15 @@ class ResumeController extends Controller
 
         // Salvando Log de criação
         $this->logAction('update', 'jobs', $resume->id, 'Resume atualizado com sucesso.');
+
+        // Resposta para requisições AJAX: mantém na página sem recarregar
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Currículo atualizado com sucesso!',
+            ]);
+        }
+
         return redirect()->back()->with('success', 'Currículo atualizado com sucesso!');
 
         //return redirect()->route('resumes.index')->with('success', 'Currículo atualizado com sucesso!');

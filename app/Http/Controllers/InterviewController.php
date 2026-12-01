@@ -773,11 +773,17 @@ class InterviewController extends Controller
         $resume = Resume::find($request->resume_id);
 
          if (!$resume) {
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => 'Currículo não encontrado.'], 422);
+            }
             return redirect()->back()->with('error', 'Currículo não encontrado.');
         }
 
         // Verificação se já existe entrevista
         if ($resume->interview()->exists()) {
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => 'Este currículo já possui uma entrevista cadastrada.'], 422);
+            }
             return redirect()->back()->with('error', 'Este currículo já possui uma entrevista cadastrada.');
         }
 
@@ -830,6 +836,16 @@ class InterviewController extends Controller
         // Salvando Log de criação
         $this->logAction('create', 'interviews', $interview->id, 'Entrevista cadastrado com sucesso.');
 
+        // Resposta para requisições AJAX: mantém comportamento sem recarregar a página
+        if ($request->ajax() || $request->wantsJson()) {
+            session()->flash('success', 'Entrevista cadastrada com sucesso e dados atualizados!');
+            return response()->json([
+                'success' => true,
+                'message' => 'Entrevista cadastrada com sucesso e dados atualizados!',
+                'redirect' => route('interviews.show', $interview->id),
+            ]);
+        }
+
         return redirect()->route('interviews.show', $interview->id)->with('success', 'Entrevista cadastrada com sucesso e dados atualizados!');
         // return redirect()->back()->with('success', 'Entrevista cadastrada com sucesso e dados atualizados!');
     }
@@ -859,6 +875,14 @@ class InterviewController extends Controller
 
         // Salvando Log de criação
         $this->logAction('update', 'interviews', $interview->id, 'Entrevista atualizada com sucesso.');
+
+        // Resposta para requisições AJAX: mantém na página sem recarregar
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Entrevista atualizada com sucesso!',
+            ]);
+        }
 
         //return redirect()->route('interviews.index')->with('success', 'Entrevista cadastrada com sucesso!');
         return redirect()->back()->with('success', 'Entrevista atualizada com sucesso!');
