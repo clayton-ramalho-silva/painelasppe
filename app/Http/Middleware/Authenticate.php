@@ -8,13 +8,22 @@ use Illuminate\Support\Facades\Auth;
 
 class Authenticate
 {
-    public function handle($request, Closure $next)
+    public function handle($request, Closure $next, ...$guards)
     {
-        if(!Auth::check()){
-            return redirect()->route('login');
+        $guards = empty($guards) ? [null] : $guards;
+
+        foreach ($guards as $guard) {
+            if (Auth::guard($guard)->check()) {
+                Auth::shouldUse($guard);
+                return $next($request);
+            }
         }
 
-        return $next($request);
+        if ($request->expectsJson()) {
+            return response()->json(['message' => 'Não autenticado.'], 401);
+        }
+
+        return redirect()->route('login');
     }
 
    

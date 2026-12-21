@@ -12,22 +12,43 @@ class CompanyController extends Controller
 
     public function index(Request $request)
     {
-        /**
-         * Filtros: cidades, uf, status
-         */
+        $companies = $this->filteredCompanies($request)->paginate(25)->withQueryString();
 
-        
-        
+        $form_busca = $request->input('form_busca', '');
+
+        return view('companies.index', compact('companies', 'form_busca'));
+    }
+
+    /**
+     * Retorna a tabela de empresas em JSON para o carregamento via AJAX.
+     */
+    public function data(Request $request)
+    {
+        $companies = $this->filteredCompanies($request)
+            ->paginate(25)
+            ->withPath(route('companies.index'))
+            ->withQueryString();
+
+        return response()->json([
+            'html'         => view('companies.partials.table', compact('companies'))->render(),
+            'total'        => $companies->total(),
+            'current_page' => $companies->currentPage(),
+            'last_page'    => $companies->lastPage(),
+        ]);
+    }
+
+    /**
+     * Monta a query de empresas aplicando os filtros da listagem.
+     * Filtros: cidades, uf, status, nome, data.
+     */
+    private function filteredCompanies(Request $request)
+    {
         $query = Company::with(['location']);
 
-
-         $form_busca = '';
         // Filtro nome
         if ($request->filled('form_busca')){
             //dd($request->form_busca);
             $query->where('nome_fantasia', 'like', '%'. $request->form_busca . '%');
-            $form_busca = $request->form_busca;
-
         }
 
         // Filtro Nome empresa
@@ -85,9 +106,8 @@ class CompanyController extends Controller
         }
 
          $query->orderBy('created_at', 'desc');
-        $companies = $query->paginate(25);
-        
-        return view('companies.index', compact('companies', 'form_busca'));
+
+        return $query;
     }
 
     public function create()
@@ -253,8 +273,16 @@ class CompanyController extends Controller
 
 
 
-        // Salvando Log de criação
+        // Salvando Log de atualização
         $this->logAction('update', 'companies', $company->id, 'Empresa atualizada com sucesso.');
+
+        // Resposta para requisições AJAX: mantém na página sem recarregar
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Empresa atualizada com sucesso!',
+            ]);
+        }
 
         return redirect()->route('companies.index')->with('success', 'Empresa atualizada com sucesso!');
     }
@@ -315,6 +343,36 @@ class CompanyController extends Controller
         $company->save();
 
         return redirect()->back()->with('success', 'Status atualizado com sucesso!');
+    }
+
+    /**
+     * Listagem de empresas em JSON para consumo por aplicativos (mobile).
+     */
+    public function apiIndex(Request $request)
+    {
+        $perPage = max(1, min((int) $request->get('per_page', 25), 100));
+
+        $companies = $this->filteredCompanies($request)
+            ->paginate($perPage)
+            ->withQueryString();
+
+        return response()->json([
+            'data' => $companies->items(),
+            'meta' => [
+                'current_page' => $companies->currentPage(),
+                'last_page'    => $companies->lastPage(),
+                'per_page'     => $companies->perPage(),
+                'total'        => $companies->total(),
+                'from'         => $companies->firstItem(),
+                'to'           => $companies->lastItem(),
+            ],
+            'links' => [
+                'first' => $companies->url(1),
+                'last'  => $companies->url($companies->lastPage()),
+                'prev'  => $companies->previousPageUrl(),
+                'next'  => $companies->nextPageUrl(),
+            ],
+        ]);
     }
 
 

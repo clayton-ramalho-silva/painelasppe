@@ -57,6 +57,7 @@ Route::middleware(['auth', 'perf.monitor'])->group(function(){
     Route::post('/jobs/storeHistory/{jobId}',[JobController::class, 'storeHistory'])->name('jobs.storeHistory');
     Route::put('/jobs/{jobId}/status', [JobController::class, 'updateStatus'])->name('jobs.updateStatus');
     Route::post('/jobs/{jobId}/associateRecruiter',[JobController::class, 'associateRecruiter'])->name('jobs.associateRecruiter');
+    Route::get('jobs/data', [JobController::class, 'data'])->name('jobs.data');
     Route::resource('jobs', JobController::class);
 
     // Selections
@@ -70,6 +71,7 @@ Route::middleware(['auth', 'perf.monitor'])->group(function(){
     Route::put('/resumes/{resume}/observacoes/{historyId}', [ResumeController::class, 'updateHistory'])->name('resumes.observacoes.update');
     Route::delete('/resumes/{resume}/observacoes/{historyId}', [ResumeController::class, 'deleteHistory'])->name('resumes.observacoes.destroy');
     Route::get('/resumes/deleteTeste', [ResumeController::class, 'deleteTeste']);
+    Route::get('resumes/data', [ResumeController::class, 'data'])->name('resumes.data');
     Route::resource('resumes', ResumeController::class);
 
     // Interviews
@@ -78,11 +80,13 @@ Route::middleware(['auth', 'perf.monitor'])->group(function(){
     Route::post('/interview/resume/desassociarVaga', [InterviewController::class, 'desassociarVaga'])->name('interviews.desassociarVaga');
     Route::get('/interviews/resume/{resumeId}',[InterviewController::class, 'interviewResume'])->name('interviews.interviewResume');
     Route::put('/interviews/{jobId}/{resumeId}/status', [InterviewController::class, 'updateStatus'])->name('interviews.updateStatus');
+    Route::get('interviews/data', [InterviewController::class, 'data'])->name('interviews.data');
     Route::resource('interviews', InterviewController::class);
     Route::get('/dashboard', [DashboardControler::class, 'index'])->name('dashboard');
     Route::get('/logs', [LogController::class, 'index'])->name('logs.index');
 
     // Company
+    Route::get('companies/data', [CompanyController::class, 'data'])->name('companies.data');
     Route::put('companies/{companyId}/status', [CompanyController::class, 'updateStatus'])->name('companies.updateStatus');
     Route::resource('companies', CompanyController::class);
 
@@ -128,6 +132,7 @@ Route::middleware(['auth', 'role:admin'])->group(function(){
     Route::get('register', [AuthController::class, 'showRegisterForm'])->name('register');
     Route::post('register', [AuthController::class, 'register']);
     Route::get('users', [AuthController::class, 'index'])->name('users.index');
+    Route::get('users/data', [AuthController::class, 'data'])->name('users.data');
     Route::get('/users/{user}/edit', [AuthController::class, 'edit'])->name('users.edit');
     Route::put('/users/{user}', [AuthController::class, 'update'])->name('users.update');
     Route::delete('/users/{user}', [AuthController::class, 'destroy'])->name('users.destroy');

@@ -59,7 +59,7 @@
 {{-- Entrevista --}}
 <section class="sessao mt-5">
 
-    <article class="f1">
+    <article class="f1 container-form-create">
 
         <div class="container mt-3">
 
@@ -959,6 +959,18 @@ $("#form-companies-create").validate({
     }
 });
 
+// Exibe mensagem flash padrão do sistema sem recarregar a página
+function showFlashMessage(type, message) {
+    var alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
+    var $alert = $('<div class="alert ' + alertClass + ' d-flex align-items-center" role="alert" style="margin-bottom: 15px;"></div>');
+    $alert.text(message);
+    $('.container-form-create').prepend($alert);
+
+    setTimeout(function() {
+        $alert.fadeOut(300, function() { $(this).remove(); });
+    }, 4000);
+}
+
 $("#form-interview").validate({
     ignore: [],
     rules:{
@@ -971,6 +983,41 @@ $("#form-interview").validate({
         // familia_cras:"required",
         // fonte_curriculo:"required",
         // pontuacao:"required",
+    },
+    submitHandler: function(form) {
+        var $form = $(form);
+        var formData = new FormData(form);
+
+        $.ajax({
+            url: $form.attr('action'),
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+            success: function(response) {
+                var msg = (response && response.message) ? response.message : 'Entrevista cadastrada com sucesso!';
+                if (response && response.redirect) {
+                    window.location.href = response.redirect;
+                    return;
+                }
+                showFlashMessage('success', msg);
+            },
+            error: function(xhr) {
+                var msg = 'Erro ao cadastrar entrevista.';
+                if (xhr.responseJSON) {
+                    if (xhr.responseJSON.message) {
+                        msg = xhr.responseJSON.message;
+                    } else if (xhr.responseJSON.errors) {
+                        var first = Object.values(xhr.responseJSON.errors)[0];
+                        msg = Array.isArray(first) ? first[0] : msg;
+                    }
+                }
+                showFlashMessage('danger', msg);
+            }
+        });
+
+        return false;
     }
 });
 

@@ -20,27 +20,39 @@ class JobController extends Controller
 
     public function index(Request $request)
     {
+        $jobs = $this->filteredJobs($request)->paginate(25)->withQueryString();
 
-        //$vagas = Job::where('status', 'espera')->get();
-       
+        $companies = Company::all();
+        $recruiters = $this->jobService->getActiveRecruiters();
 
-        // Verifica se usuário é Admin ou Recrutador
+        return view('jobs.index', compact('jobs', 'companies', 'recruiters'));
+    }
 
+    /**
+     * Retorna a tabela de vagas em JSON para o carregamento via AJAX.
+     */
+    public function data(Request $request)
+    {
+        $jobs = $this->filteredJobs($request)
+            ->paginate(25)
+            ->withPath(route('jobs.index'))
+            ->withQueryString();
 
-        $user = Auth::user();
+        return response()->json([
+            'html'         => view('jobs.partials.table', compact('jobs'))->render(),
+            'total'        => $jobs->total(),
+            'current_page' => $jobs->currentPage(),
+            'last_page'    => $jobs->lastPage(),
+        ]);
+    }
 
-        /** Somente o admin e o recrutador associado podia ver a vaga. */
-        // if($user->role == 'admin'){
-        //     // Administrador vê todas as vagas com empresas associadas
-        //     $query = Job::with(['company', 'recruiters']);
-        // } else {
-        //     // O recrutador vê apenas vagas associadas a ele com as empresas
-        //     $query = Job::with(['company', 'recruiters'])->whereHas('recruiters', function($q) use($user){
-        //         $q->where('recruiter_id', $user->id);
-        //     });
-        // }
-
-
+    /**
+     * Monta a query de vagas aplicando os filtros da listagem.
+     * Filtros: área (setor), CBO, status, recrutador, gênero, cidade, UF,
+     * informática, inglês, empresa, salário, período de criação e data de entrevista.
+     */
+    private function filteredJobs(Request $request)
+    {
         $query = Job::with(['company', 'recruiters']);
 
 
@@ -49,14 +61,11 @@ class JobController extends Controller
          */
 
         // Filtro Formulario de Busca
-        $form_busca = '';
         if($request->filled('form_busca')){
-            
+
             $query->whereHas('company', function($q) use ($request){
                 $q->where('nome_fantasia', 'like', '%' . $request->form_busca . '%');
             });
-
-            $form_busca = $request->form_busca;         
 
         }
 
@@ -194,18 +203,8 @@ class JobController extends Controller
 
         
         $query->orderBy('created_at', 'desc');
-        //$jobs = $query->paginate(25)->appends($request->all()); // Ajustar o numero coforme necessário.  
-        $jobs = $query->paginate(25); // Ajustar o numero coforme necessário.  
 
-        $companies = Company::all();
-        $recruiters = $this->jobService->getActiveRecruiters();      
-        $min_salario = $request->min_salario ?? '';
-        $max_salario = $request->max_salario ?? '';
-
-        
-
-        return view('jobs.index', compact('jobs', 'companies', 'recruiters', 'form_busca', 'min_salario', 'max_salario'));
-
+        return $query;
     }
 
     public function show(Job $job)
@@ -336,6 +335,14 @@ class JobController extends Controller
 
         // Salvar Log de atualização
         $this->logAction('update', 'jobs', $job->id, 'Job atualizado com sucesso.');
+
+        // Resposta para requisições AJAX: mantém na página sem recarregar
+        if (request()->ajax() || request()->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Vaga atualizada com sucesso',
+            ]);
+        }
 
         return redirect()->back()->with('success', 'Vaga atualizada com sucesso');
     }
@@ -481,6 +488,36 @@ class JobController extends Controller
         return back()->with('success', 'Contratação finalizada com sucesso');
 
 
+    }
+
+    /**
+     * Listagem de vagas em JSON para consumo por aplicativos (mobile).
+     */
+    public function apiIndex(Request $request)
+    {
+        $perPage = max(1, min((int) $request->get('per_page', 25), 100));
+
+        $jobs = $this->filteredJobs($request)
+            ->paginate($perPage)
+            ->withQueryString();
+
+        return response()->json([
+            'data' => $jobs->items(),
+            'meta' => [
+                'current_page' => $jobs->currentPage(),
+                'last_page'    => $jobs->lastPage(),
+                'per_page'     => $jobs->perPage(),
+                'total'        => $jobs->total(),
+                'from'         => $jobs->firstItem(),
+                'to'           => $jobs->lastItem(),
+            ],
+            'links' => [
+                'first' => $jobs->url(1),
+                'last'  => $jobs->url($jobs->lastPage()),
+                'prev'  => $jobs->previousPageUrl(),
+                'next'  => $jobs->nextPageUrl(),
+            ],
+        ]);
     }
 
 

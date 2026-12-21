@@ -31,6 +31,43 @@ class InterviewController extends Controller
 
     public function index(Request $request)
     {
+        $resumes = $this->filteredInterviews($request)->paginate(50)->withQueryString();
+
+        $form_busca = $request->form_busca ?? '';
+        $ordem = $request->get('ordem', 'desc');
+
+        if (!in_array($ordem, ['asc', 'desc'])) {
+            $ordem = 'desc';
+        }
+
+        $cidades = $this->cidadeService->getCidades();
+
+        return view('interviews.index', compact('resumes', 'form_busca', 'ordem', 'cidades'));
+    }
+
+    /**
+     * Retorna a tabela de entrevistas em JSON para o carregamento via AJAX.
+     */
+    public function data(Request $request)
+    {
+        $resumes = $this->filteredInterviews($request)
+            ->paginate(50)
+            ->withPath(route('interviews.index'))
+            ->withQueryString();
+
+        return response()->json([
+            'html'         => view('interviews.partials.table', compact('resumes'))->render(),
+            'total'        => $resumes->total(),
+            'current_page' => $resumes->currentPage(),
+            'last_page'    => $resumes->lastPage(),
+        ]);
+    }
+
+    /**
+     * Monta a query de entrevistas aplicando os filtros da listagem.
+     */
+    private function filteredInterviews(Request $request)
+    {
 
         // Busca rápida por nome - sem filtros e sem restrição de idade
         if ($request->filled('form_busca')) {
@@ -40,7 +77,6 @@ class InterviewController extends Controller
                     $q->where('nome', 'like', '%' . $request->form_busca . '%');
                 });
 
-            $form_busca = $request->form_busca;
             $ordem = $request->get('ordem', 'desc');
 
             if (!in_array($ordem, ['asc', 'desc'])) {
@@ -55,10 +91,7 @@ class InterviewController extends Controller
                 $ordem
             );
 
-            $resumes = $query->paginate(50)->appends($request->all());
-            $cidades = $this->cidadeService->getCidades();
-
-            return view('interviews.index', compact('resumes', 'form_busca', 'ordem', 'cidades'));
+            return $query;
         }
 
 
@@ -70,9 +103,6 @@ class InterviewController extends Controller
                 //->whereRaw('TIMESTAMPDIFF(YEAR, data_nascimento, CURDATE()) < 23');
                 ->where('data_nascimento', '>=', now()->subYears(24)->toDateString());
            });
-
-        // Forumulario Busca - nome candidato
-        $form_busca = '';
 
 
          // Filtro por nome - Busca pelo nome do candidato
@@ -454,15 +484,7 @@ class InterviewController extends Controller
             );
 
 
-        $resumes = $query->paginate(50)->appends($request->all());
-        // Implementar paginação
-
-
-
-        $cidades = $this->cidadeService->getCidades();
-
-
-        return view('interviews.index', compact('resumes', 'form_busca', 'ordem', 'cidades'));
+        return $query;
     }
 
     public function show($id)
@@ -751,11 +773,17 @@ class InterviewController extends Controller
         $resume = Resume::find($request->resume_id);
 
          if (!$resume) {
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => 'Currículo não encontrado.'], 422);
+            }
             return redirect()->back()->with('error', 'Currículo não encontrado.');
         }
 
         // Verificação se já existe entrevista
         if ($resume->interview()->exists()) {
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => 'Este currículo já possui uma entrevista cadastrada.'], 422);
+            }
             return redirect()->back()->with('error', 'Este currículo já possui uma entrevista cadastrada.');
         }
 
@@ -808,6 +836,16 @@ class InterviewController extends Controller
         // Salvando Log de criação
         $this->logAction('create', 'interviews', $interview->id, 'Entrevista cadastrado com sucesso.');
 
+        // Resposta para requisições AJAX: mantém comportamento sem recarregar a página
+        if ($request->ajax() || $request->wantsJson()) {
+            session()->flash('success', 'Entrevista cadastrada com sucesso e dados atualizados!');
+            return response()->json([
+                'success' => true,
+                'message' => 'Entrevista cadastrada com sucesso e dados atualizados!',
+                'redirect' => route('interviews.show', $interview->id),
+            ]);
+        }
+
         return redirect()->route('interviews.show', $interview->id)->with('success', 'Entrevista cadastrada com sucesso e dados atualizados!');
         // return redirect()->back()->with('success', 'Entrevista cadastrada com sucesso e dados atualizados!');
     }
@@ -837,6 +875,14 @@ class InterviewController extends Controller
 
         // Salvando Log de criação
         $this->logAction('update', 'interviews', $interview->id, 'Entrevista atualizada com sucesso.');
+
+        // Resposta para requisições AJAX: mantém na página sem recarregar
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Entrevista atualizada com sucesso!',
+            ]);
+        }
 
         //return redirect()->route('interviews.index')->with('success', 'Entrevista cadastrada com sucesso!');
         return redirect()->back()->with('success', 'Entrevista atualizada com sucesso!');
@@ -983,5 +1029,35 @@ class InterviewController extends Controller
                 $job->increment('filled_positions');
             }
         }
+    }
+
+    /**
+     * Listagem de entrevistas (currículos entrevistados) em JSON para consumo por aplicativos (mobile).
+     */
+    public function apiIndex(Request $request)
+    {
+        $perPage = max(1, min((int) $request->get('per_page', 50), 100));
+
+        $resumes = $this->filteredInterviews($request)
+            ->paginate($perPage)
+            ->withQueryString();
+
+        return response()->json([
+            'data' => $resumes->items(),
+            'meta' => [
+                'current_page' => $resumes->currentPage(),
+                'last_page'    => $resumes->lastPage(),
+                'per_page'     => $resumes->perPage(),
+                'total'        => $resumes->total(),
+                'from'         => $resumes->firstItem(),
+                'to'           => $resumes->lastItem(),
+            ],
+            'links' => [
+                'first' => $resumes->url(1),
+                'last'  => $resumes->url($resumes->lastPage()),
+                'prev'  => $resumes->previousPageUrl(),
+                'next'  => $resumes->nextPageUrl(),
+            ],
+        ]);
     }
 }

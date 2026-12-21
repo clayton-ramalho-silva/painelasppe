@@ -93,7 +93,7 @@
 
 <div class="bloco-filtros-ativos">
 
-    Filtros ativos <span></span>
+    Filtros ativos <span class="filtros-ativos-lista"></span>
 
 </div>
 
@@ -101,85 +101,8 @@
 
     <article class="f-interna">
 
-        <div class="table-container lista-empresas">
-            @php
-                $isAdmin = Auth::user()->role == 'admin' ? true : false;                        
-            @endphp 
-            <ul class="tit-lista">
-                <li class="col1 sortable" data-column="nome" data-type="text">Nome</li>
-                <li class="col2 sortable" data-column="email" data-type="text">E-mail</li>
-                <li class="col3 sortable" data-column="telefone" data-type="text">Telefone</li>
-                <li class="col4 sortable" data-column="endereco" data-type="text">Endereço</li>
-                <li class="col5 sortable" data-column="status" data-type="text">Status</li>  
-                
-                @if ($isAdmin)
-                    <li class="col6">Ações</li>                            
-                @endif            
-            </ul>
-
-            @if ($companies->count() > 0)
-
-                @foreach ($companies as $company)
-                {{-- <a href="{{ route('companies.edit', $company) }}"{!! ($company->status === 'inativo') ? ' class="inativo"' : '' !!} data-bs-toggle="tooltip" data-bs-placement="top" title="Editar Empresa"> --}}
-                    <ul class="row-list" onclick="window.open('{{ route('companies.edit', $company) }}', '_blank')" title="Ver vaga"> 
-                        <li class="col1">
-                            <b>Nome</b>
-                           
-                            @if ($company->logotipo)
-                                @if (file_exists(public_path('documents/companies/images/'.$company->logotipo)))
-                                    <img src="{{ asset("documents/companies/images/{$company->logotipo}") }}" alt="{{ $company->nome_fantasia }}" title="{{ $company->nome_fantasia }}">
-                                @else
-                                    <svg class="ico-lista" xmlns="http://www.w3.org/2000/svg" data-aa="{{ asset("documents/companies/images/{$company->logotipo}") }}" viewBox="0 0 24 24"><g><path fill="none" d="M0 0h24v24H0z"></path><path d="M3 19V5.7a1 1 0 0 1 .658-.94l9.671-3.516a.5.5 0 0 1 .671.47v4.953l6.316 2.105a1 1 0 0 1 .684.949V19h2v2H1v-2h2zm2 0h7V3.855L5 6.401V19zm14 0v-8.558l-5-1.667V19h5z"></path></g></svg>
-                                @endif
-                            @else
-                                <svg class="ico-lista" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g><path fill="none" d="M0 0h24v24H0z"></path><path d="M3 19V5.7a1 1 0 0 1 .658-.94l9.671-3.516a.5.5 0 0 1 .671.47v4.953l6.316 2.105a1 1 0 0 1 .684.949V19h2v2H1v-2h2zm2 0h7V3.855L5 6.401V19zm14 0v-8.558l-5-1.667V19h5z"></path></g></svg>
-                            @endif
-                            <span>
-                                <strong>{{ $company->nome_fantasia }}</strong><br>{{ $company->cnpj }}
-                            </span>
-                        </li>
-                        <li class="col2">
-                            <b>E-mail</b>
-                            {{ $company->contacts->email }}
-                        </li>
-                        <li class="col3">
-                            <b>Telefone</b>
-                            {{ $company->contacts->telefone }}
-                        </li>
-                        <li class="col4">
-                            <b>Endereço</b>
-                            {{ $company->location->logradouro.', '.$company->location->numero }}
-                        </li>
-                        <li class="col5">
-                            <b>Status</b>
-                            <i title="{{ $company->status === 'inativo' ? 'Inativo' : 'Ativo' }}"></i>
-                        </li>
-                        @if ($isAdmin) 
-                        <li class="col6">
-                            <form action="{{ route('companies.destroy', $company->id) }}" method="post">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn-deletar-entidades" data-bs-toggle="tooltip" data-bs-placement="top" title="Deletar Empresa" onclick="event.preventDefault(); if(confirm('Tem certeza que deseja excluir esta Empresa? Junto você deletará as vagas associadas a ela.')){this.closest('form').submit()}">
-                                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" class="css-i6dzq1"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
-                                   
-                                </button>
-                            </form>
-                        </li>
-                        @endif                     
-
-                    </ul>
-                {{-- </a> --}}
-                @endforeach
-
-            @else
-            <span class="sem-resultado">Nenhuma empresa encontrada</span>
-            @endif
-
-        </div>
-        <!-- No final da página, após a tabela ou lista de empresas -->
-        <div class="pagination-wrapper mt-3">
-            {{ $companies->appends(request()->query())->links('vendor.pagination.custom') }}
-            <p class="pagination-info mt-3">Mostrando {{ $companies->firstItem() }} a {{ $companies->lastItem() }} de {{ $companies->total() }} empresas</p>
+        <div id="companies-table">
+            @include('companies.partials.table', ['companies' => $companies])
         </div>
 
     </article>
@@ -199,21 +122,11 @@
 
 @push('scripts-custom')
 <script>
-var envio   = '',
-    filtros = [];
-
 $(document).ready(function() {
 
-    $('button').on('click', function(){
-        envio = $(this).val();
-
-        if(envio === 'limpar'){
-            $('.form-check-input').prop('checked', true);
-            $('#cidade').val('');
-            $('#uf').val('Todos').select2();
-        }
-
-    });
+    // Deixa o formulário e os badges coerentes com os filtros da URL
+    syncFormWithFilters();
+    updateActiveFilters();
 
     $('#cidade').select2({
         placeholder: "Selecione",
@@ -225,55 +138,192 @@ $(document).ready(function() {
         placeholder: "Selecione",
     });
 
-    // if(envio === 'limpar'){
-    //     $('.bloco-filtros-ativos').slideUp(150);
-    //     setTimeout(function(){
-    //         $('.bloco-filtros-ativos span').html('');
-    //     }, 170);
-    // }
+    // Filtro via AJAX: atualiza apenas a tabela, sem recarregar a página
+    $('#filter-form-companies').on('submit', function(e) {
 
-    // $('#filter-form-companies').on('submit', function(e) {
+        e.preventDefault();
 
-    //     e.preventDefault();
-    //     let formData = (envio === 'filtrar') ? $(this).serialize() : '';
+        let query = serializeCompanyFilters();
 
-    //     get_form_filters($(this).serializeArray());
+        loadCompanies("{{ route('companies.index') }}" + (query ? '?' + query : ''), query);
 
-    //     $.ajax({
-    //         url: "{{ route('companies.index') }}",
-    //         type: "GET",
-    //         data: formData,
-    //         success: function(response) {
-    //             $('.table-container').html($(response).find('.table-container').html());
-    //             $('.dropdown-menu').removeClass('show');
-    //         },
-    //         error: function(xhr, status, error) {
-    //             console.error("Erro ao buscar dados:", error);
-    //         }
-    //     });
+    });
 
-    // });
+    // Paginação via AJAX, sem recarregar a página
+    $(document).on('click', '#companies-table .pagination a', function(e) {
+
+        e.preventDefault();
+
+        loadCompanies($(this).attr('href'));
+
+    });
+
+    // Mantém o conteúdo coerente ao usar voltar/avançar do navegador
+    $(window).on('popstate', function() {
+        window.location.reload();
+    });
 
 });
+
+// Carrega a tabela e a paginação de empresas via AJAX
+function loadCompanies(url, query) {
+
+    if (query === undefined) {
+        let index = url.indexOf('?');
+        query = index !== -1 ? url.substring(index + 1) : '';
+    }
+
+    let $container = $('#companies-table');
+
+    $container.addClass('carregando');
+
+    $.ajax({
+        url: "{{ route('companies.data') }}",
+        type: "GET",
+        data: query,
+        dataType: "json",
+        cache: false,
+        success: function(response) {
+            $container.html(response.html);
+
+            window.history.pushState(null, '', url);
+
+            syncFormWithFilters();
+            updateActiveFilters();
+            window.reinitTableSorter();
+
+            $('.dropdown-menu').removeClass('show');
+            $('#dropdownFiltroEmpresas').attr('aria-expanded', 'false');
+        },
+        error: function(xhr, status, error) {
+            console.error("Erro ao buscar empresas:", error, xhr.responseText);
+        },
+        complete: function() {
+            $container.removeClass('carregando');
+        }
+    });
+
+}
+
+// Normaliza chaves de array: status[], status[0] e status viram "status"
+function normalizeFilterKey(key) {
+    return String(key).replace(/\[\d*\]$/, '');
+}
+
+// Monta a querystring apenas com os filtros preenchidos
+function serializeCompanyFilters() {
+    let params = new URLSearchParams();
+    let $status = $('#filter-form-companies input[name="status[]"]');
+
+    // Os dois status marcados significam "todos", então não filtram nada
+    let allStatusChecked = $status.length > 0 && $status.filter(':checked').length === $status.length;
+
+    $('#filter-form-companies').find('input, select').each(function () {
+        let name = $(this).attr('name');
+
+        if (!name) {
+            return;
+        }
+
+        if (this.type === 'checkbox') {
+            if (this.checked && !(name === 'status[]' && allStatusChecked)) {
+                params.append(name, this.value);
+            }
+            return;
+        }
+
+        let value = $(this).val();
+
+        if (Array.isArray(value)) {
+            value.forEach(function (item) {
+                if (item && item !== 'Todos' && item !== 'Todas') {
+                    params.append(name, item);
+                }
+            });
+            return;
+        }
+
+        if (value && value !== 'Todos' && value !== 'Todas') {
+            params.append(name, value);
+        }
+    });
+
+    return params.toString();
+}
+
+// Rótulo amigável de cada filtro ativo
+function filterLabel(key, value) {
+    switch (key) {
+        case 'status':
+            return value === 'ativo' ? 'Ativo' : 'Inativo';
+        case 'empresa':
+            return 'Empresa: ' + value;
+        case 'cidade':
+            return 'Cidade: ' + value;
+        case 'uf':
+            return 'UF: ' + value;
+        case 'filtro_data':
+            return 'Últimos ' + value + ' dias';
+        default:
+            return key + ': ' + value;
+    }
+}
+
+// Seleciona um valor no select (ou o padrão, se a opção não existir)
+function setSelectValue(selector, value, fallback) {
+    let $select = $(selector);
+
+    $select.val(value);
+
+    if ($select.val() === null) {
+        $select.val(fallback);
+    }
+
+    $select.trigger('change.select2');
+}
+
+// Deixa o formulário coerente com os filtros da URL atual
+function syncFormWithFilters() {
+    let params = new URLSearchParams(window.location.search);
+    let statusValues = [];
+
+    params.forEach(function (value, paramKey) {
+        if (normalizeFilterKey(paramKey) === 'status') {
+            statusValues.push(value);
+        }
+    });
+
+    if (statusValues.length > 0) {
+        $('input[name="status[]"]').prop('checked', false);
+        statusValues.forEach(function (value) {
+            $('input[name="status[]"][value="' + value + '"]').prop('checked', true);
+        });
+    } else {
+        $('input[name="status[]"]').prop('checked', true);
+    }
+
+    $('#empresa').val(params.get('empresa') || '');
+    setSelectValue('#cidade', params.get('cidade') || 'Todas', 'Todas');
+    setSelectValue('#uf', params.get('uf') || 'Todos', 'Todos');
+    setSelectValue('#filtro_data', params.get('filtro_data') || 'Todas', 'Todas');
+}
 
 // Função para mostrar filtros ativos
 function updateActiveFilters(){
     let params = new URLSearchParams(window.location.search);
     let activeFilters = [];
-    let filtersContainer = $('.bloco-filtros-ativos span');
+    let filtersContainer = $('.bloco-filtros-ativos .filtros-ativos-lista');
     filtersContainer.empty(); // Limpa os filtros anteriores
 
-    params.forEach((value, key) => {
-        // Ignora parâmetros de paginação e vazios
-        if( key !== 'page' && value && value !== 'Todos' && value !== 'Todas'){
-            // Para arrays (selects múltiplos)
-            if (key.endsWith('[]')){
-                //activeFilters.push(createFilterBadge(key.replace('[]', ''), value));
-                activeFilters.push(createFilterBadge(key, value));
-            } else {
-                activeFilters.push(createFilterBadge(key, value));
-            }
+    params.forEach((value, paramKey) => {
+        // Ignora parâmetros de paginação e filtros sem valor
+        if( paramKey === 'page' || !value || value === 'Todos' || value === 'Todas'){
+            return;
         }
+
+        let key = normalizeFilterKey(paramKey);
+
+        activeFilters.push(createFilterBadge(key, value, filterLabel(key, value)));
     });
 
     if(activeFilters.length > 0) {
@@ -285,47 +335,49 @@ function updateActiveFilters(){
 }
 
 // Cria um badge para cada filtro com botão de remover
-function createFilterBadge(key, value) {
+function createFilterBadge(key, value, label) {
     // Cria um elemento span para o badge
     let badge = $('<span class="filter-badge"></span>');
 
-    // Adiciona o valor do filtro
-    badge.append(document.createTextNode(value));
+    // Adiciona o rótulo do filtro
+    badge.append($('<span class="filter-badge-texto"></span>').text(label));
 
-    // Adciona o botão de remover (x)
-    let removeBtn = $('<button class="remove-filter" data-key="'+key+'" data-value="'+value+'">x</button>');
+    // Adiciona o botão de remover (x)
+    let removeBtn = $('<button type="button" class="remove-filter" title="Remover filtro" aria-label="Remover filtro"><span aria-hidden="true">&times;</span></button>');
+
+    removeBtn.data('key', key).data('value', value);
+
     badge.append(removeBtn);
 
     return badge;
 }
 
-// Remove um filtro especifico e recarrega a pagina
-$(document).on('click', '.remove-filter', function(){
-    let key = $(this).data('key');
-    let value = $(this).data('value');
-    let url = new URL(window.location.href);
-    let params = new URLSearchParams(url.search);
+// Remove apenas o filtro clicado e recarrega a tabela via AJAX
+$(document).on('click', '.remove-filter', function(e){
+    e.preventDefault();
 
-    // Para filtros multiplos (array)
-    if (key.endsWith('[]')){
-        let currentValues = params.getAll(key);
-        let newValues = currentValues.filter(v => v !== value);
+    let key   = normalizeFilterKey($(this).data('key')),
+        value = String($(this).data('value')),
+        params = new URLSearchParams(window.location.search),
+        remaining = new URLSearchParams();
 
-        // Remove o parametro completamente se não houver mais valores
-        params.delete(key);
-        newValues.forEach(v => params.append(key, v));
-    }
-    // Para filtro simples
-    else {
-        params.delete(key);
-    }
+    params.forEach(function (paramValue, paramKey) {
+        // Volta para a primeira página ao remover um filtro
+        if (paramKey === 'page') {
+            return;
+        }
 
-    // Remove também a página para voltar a primeira
-    params.delete('paga');
+        // Remove somente o valor clicado, preservando os demais filtros
+        if (normalizeFilterKey(paramKey) === key && paramValue === value) {
+            return;
+        }
 
-    // Atualiza a URL e recarrega
-    window.location.href = url.pathname + '?' + params.toString();
+        remaining.append(paramKey, paramValue);
+    });
 
+    let query = remaining.toString();
+
+    loadCompanies("{{ route('companies.index') }}" + (query ? '?' + query : ''), query);
 });
 
 
@@ -559,6 +611,13 @@ window.reinitTableSorter = function() {
     min-width: 100%;
 }
 
+/* Estado de carregamento das requisições AJAX */
+#companies-table.carregando{
+    opacity: 0.5;
+    pointer-events: none;
+    transition: opacity 0.2s ease-in-out;
+}
+
 /******** CSS Personalizado sortable **********/
 .sortable {
     cursor: pointer;
@@ -608,6 +667,51 @@ window.reinitTableSorter = function() {
 
 .btn.btn-padrao.btn-cancelar{
     padding: 8px 20px;
+}
+
+/* Badges dos filtros ativos */
+.bloco-filtros-ativos .filter-badge{
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 3px 6px 3px 0;
+    padding: 4px 4px 4px 12px;
+    background-color: #FFFFFF;
+    border: 1px solid #E0E0E0;
+    border-radius: 999px;
+    color: #333333;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: normal;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .06);
+    transition: all .2s ease-in-out;
+}
+
+.bloco-filtros-ativos .filter-badge:hover{
+    border-color: #0d6efd;
+    box-shadow: 0 1px 4px rgba(13, 110, 253, .25);
+}
+
+.bloco-filtros-ativos .filter-badge .remove-filter{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    background-color: #F2F2F2;
+    border-radius: 50%;
+    color: #777777;
+    font-size: 13px;
+    line-height: 1;
+    cursor: pointer;
+    transition: all .2s ease-in-out;
+}
+
+.bloco-filtros-ativos .filter-badge .remove-filter:hover{
+    background-color: #dc3545;
+    color: #FFFFFF;
 }
 
 </style>

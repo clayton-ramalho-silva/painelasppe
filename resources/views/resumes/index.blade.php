@@ -42,7 +42,7 @@
                     <div class="col col-6 mb-4">
                         <div class="form-group">
                             <label class="form-label">Ordenação:</label>
-                            <select name="ordem" class="form-select select2" onchange="this.form.submit()">
+                            <select name="ordem" class="form-select select2">
                                 <option value="desc" {{ $ordem == 'desc' ? 'selected' : '' }}>Mais Recente</option>
                                 <option value="asc" {{ $ordem == 'asc' ? 'selected' : '' }}>Mais Antigo</option>
                             </select>
@@ -459,7 +459,7 @@
 </section>
 
 <div class="bloco-filtros-ativos">
-    Filtros ativos <span></span>
+    Filtros ativos <span class="filtros-ativos-lista"></span>
 </div>
 
 
@@ -468,301 +468,8 @@
     <article class="f-interna">
 
         <h4>Currículos em Destaque</h4>               
-        <div class="table-container lista-curriculos">
-            
-            <ul class="tit-lista">
-                <li class="col-inscricao sortable" data-column="inscricao" data-type="date">Inscrição</li> 
-                <li class="col-nome sortable" data-column="nome" data-type="text">Nome</li> 
-                <li class="col-cpf sortable" data-column="cpf" data-type="text">CPF</li>
-                <li class="col-cnh sortable" data-column="cnh" data-type="text">CNH</li>
-                <li class="col-tipo_cnh sortable" data-column="tipo_cnh" data-type="text">Tipo CNH</li>
-                <li class="col-data_nascimento sortable" data-column="data_nascimento" data-type="text">Data de Nascimento</li>
-                <li class="col-nacionalidade sortable" data-column="nacionalidade" data-type="text">Nacionalidade</li>
-                <li class="col-estado_civil sortable" data-column="estado_civil" data-type="text">Estado Civil</li>
-                <li class="col-possui_filhos sortable" data-column="possui_filhos" data-type="text">Possui filhos?</li>
-                <li class="col-filhos_sim sortable" data-column="filhos_sim" data-type="text">Qual idade deles?</li>
-                <li class="col-genero sortable" data-column="genero" data-type="text">Gênero</li>
-                <li class="col-genero_outro sortable" data-column="genero_outro" data-type="text">Qual seu gênero?</li>
-                <li class="col-pcd sortable" data-column="pcd" data-type="text">PCD</li>
-                <li class="col-pcd_sim sortable" data-column="pcd_sim" data-type="text">Número CID</li>
-                <li class="col-reservista sortable" data-column="reservista" data-type="text">Reservista</li>
-                <li class="col-endereco sortable" data-column="endereco" data-type="text">Endereço</li>
-                <li class="col-bairro sortable" data-column="bairro" data-type="text">Bairro</li>
-                <li class="col-cidade sortable" data-column="cidade" data-type="text">Cidade</li>
-                <li class="col-uf sortable" data-column="uf" data-type="text">UF</li>
-                <li class="col-email sortable" data-column="email" data-type="text">E-mail</li>
-                <li class="col-telefone_celular sortable" data-column="telefone_celular" data-type="text">Telefone Celular</li>
-                <li class="col-telefone_recado sortable" data-column="telefone_recado" data-type="text">Telefone Recado</li>
-                <li class="col-nome_recado sortable" data-column="nome_recado" data-type="text">Nome Recado</li>
-                <li class="col-instagram sortable" data-column="instagram" data-type="text">Instagram</li>
-                <li class="col-linkedin sortable" data-column="linkedin" data-type="text">Linkedin</li>
-                <li class="col-vaga sortable" data-column="vaga" data-type="text">Tipo de vaga</li>
-                <li class="col-experiencia_profissional sortable" data-column="experiencia_profissional" data-type="text">Experiencia Profissional</li>
-                <li class="col-formacao sortable" data-column="formacao" data-type="text">Formação</li>
-                <li class="col-formacao_complemento sortable" data-column="formacao_complemento" data-type="text">Formação Complemento</li>
-                <li class="col-superior_periodo sortable" data-column="superior_periodo" data-type="text">Qual o Período?</li>
-                <li class="col-jovem-aprendiz sortable" data-column="jovem-aprendiz" data-type="text">Já foi jovem aprendiz?</li>
-                <li class="col-informatica sortable" data-column="informatica" data-type="text">Possui conhecimento no pacote Office (Excel/Word)?</li>
-                <li class="col-ingles sortable" data-column="ingles" data-type="text">Inglês</li>
-                <li class="col-cras sortable" data-column="cras" data-type="text">Família atendida por algum equipamento Público?</li>
-                <li class="col-tamanho_uniforme sortable" data-column="tamanho_uniforme" data-type="text">Fonte Currículo</li>
-                {{-- <li class="col-entrevistado sortable" data-column="entrevistado" data-type="text">Entrevistado</li> --}}
-                <li class="col-status sortable" data-column="status" data-type="text">Status</li>
-            </ul>
-
-            @if ($resumes->count() > 0)
-
-                
-
-                @foreach ($resumes as $resume)
-                {{-- <ul onclick="window.location='{{ route('resumes.edit', $resume) }}'" > --}}
-                <ul onclick="window.open('{{ route('resumes.edit', $resume) }}', '_blank')" >
-                    @php                       
-
-                        $dataNascimento = optional($resume->informacoesPessoais)->data_nascimento;
-                        $idadeDiff = $dataNascimento ? \Carbon\Carbon::parse($dataNascimento)->diff(\Carbon\Carbon::now()) : null;
-                        $idadeFormatada = $idadeDiff ? $idadeDiff->format('%y anos e %m meses') : 'N/A';
-
-                        //Verifica se a idade é maior que 22 anos e 7 meses
-                        $idadeEmMeses = $idadeDiff ? ($idadeDiff->y * 12 + $idadeDiff->m) : 0;
-                        $limiteEmMeses = (22 * 12) + 7;
-
-                        // dd($resume->created_at->format('d/m/Y'));
-                    @endphp
-                    <li class="col-inscricao">
-                        <div class="col-icon">
-                            {{-- <b>Nome</b> --}}
-                            <svg class="ico-lista" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g><path fill="none" d="M0 0h24v24H0z"></path><path d="M3 19V5.7a1 1 0 0 1 .658-.94l9.671-3.516a.5.5 0 0 1 .671.47v4.953l6.316 2.105a1 1 0 0 1 .684.949V19h2v2H1v-2h2zm2 0h7V3.855L5 6.401V19zm14 0v-8.558l-5-1.667V19h5z"></path></g></svg>
-    
-                        </div>
-                        {{$resume->created_at ? $resume->created_at->format('d/m/Y'): 'N/Infor.'}}
-                    </li>
-                    <li class="col-nome">
-                        <div class="col-info">
-                            <span class="info-nome">
-                                <strong>{{ $resume->informacoesPessoais->nome ?? '' }}</strong>
-                            </span>
-                            @if ($idadeEmMeses > $limiteEmMeses)
-                                <p class="badge bg-danger">{{ $idadeFormatada }}</p>
-                            @else
-                                <p class="badge bg-light text-dark">{{ $idadeFormatada }}</p>
-                            @endif
-
-                             @switch($resume->status)
-                                    @case('ativo')
-                                        <p class="badge-status badge-ativo">Disponível</p>
-                                        @break
-                                    @case('inativo')
-                                        <p class="badge-status badge-inativo" >Inativo</p>
-                                        @break
-                                    @case('processo')
-                                        <p class="badge-status badge-processo" >Em processo</p>
-                                        @break
-                                    @case('contratado')
-                                        <p class="badge-status badge-contratado">Contratado</p>
-                                        @break                           
-                                        
-                                @endswitch 
-
-                        </div>
-
-                    </li>
-                    <li class="col-cpf">
-                        @php
-                            $cpf = $resume->informacoesPessoais->cpf ?? '';
-                            if ($cpf) {
-                                $cpf = preg_replace('/\D/', '', $cpf);
-                                if (strlen($cpf) === 11) {
-                                    $cpf = substr($cpf, 0, 3) . '.' . substr($cpf, 3, 3) . '.' . substr($cpf, 6, 3) . '-' . substr($cpf, 9, 2);
-                                }
-                            }
-                        @endphp
-                        {{ $cpf }}
-                    </li>
-                    <li class="col-cnh">{{ $resume->informacoesPessoais->cnh ?? '' }}</li>
-                    <li class="col-tipo_cnh">{{ $resume->informacoesPessoais->tipo_cnh ?? '' }}</li>
-                    <li class="col-data_nascimento">                        
-                        {{ isset($resume->informacoesPessoais->data_nascimento) ? $resume->informacoesPessoais->data_nascimento->format('d/m/Y') : '' }}
-                    </li>
-                    <li class="col-nacionalidade">{{ $resume->informacoesPessoais->nacionalidade ?? '' }}</li>
-                    <li class="col-estado_civil">{{ $resume->informacoesPessoais->estado_civil ?? '' }}</li>
-                    <li class="col-possui_filhos">{{ $resume->informacoesPessoais->possui_filhos ?? '' }}</li>
-                    <li class="col-filhos_sim">{{ $resume->informacoesPessoais->filhos_sim ?? '' }}</li>
-                    <li class="col-genero">                        
-                        @switch($resume->informacoesPessoais->sexo)
-                            @case('Mulher')
-                                Feminino
-                                @break
-                            @case('Homem')
-                                Masculino
-                                @break                            
-                            @default
-                                Outro
-                                
-                        @endswitch                       
-
-                    <li class="col-genero_outro">{{ $resume->informacoesPessoais->sexo_outro ?? ''}}</li>
-                    
-                    <li class="col-pcd">{{ $resume->informacoesPessoais->pcd ?? '' }}</li>
-                    <li class="col-pcd_sim">{{ $resume->informacoesPessoais->pcd_sim ?? '' }}</li>
-                    <li class="col-reservista">{{ $resume->informacoesPessoais->reservista ?? ''}}</li>
-                    <li class="col-endereco">{{isset($resume->contato->logradouro) ? $resume->contato->logradouro : ''}} , {{ isset($resume->contato->numero) ? $resume->contato->numero : '' }}</li>
-                    <li class="col-bairro">{{ isset($resume->contato->bairro) ? $resume->contato->bairro : '' }}</li> 
-                    <li class="col-cidade">{{ isset($resume->contato->cidade) ? $resume->contato->cidade : '' }}</li>
-                    <li class="col-uf">{{ isset($resume->contato->uf) ? $resume->contato->uf : ''}}</li>
-                    <li class="col-email">                        
-                        {{ $resume->contato->email ?? '' }}
-                    </li>
-                    <li class="col-telefone_celular">
-                        @php
-                            $celular = $resume->contato->telefone_celular ?? '';
-                            if ($celular) {
-                                $celular = preg_replace('/\D/', '', $celular);
-                                if (strlen($celular) === 11) {
-                                    // Formato: (11) 99999-9999
-                                    $celular = '(' . substr($celular, 0, 2) . ') ' . substr($celular, 2, 5) . '-' . substr($celular, 7, 4);
-                                } elseif (strlen($celular) === 10) {
-                                    // Formato: (11) 9999-9999 (celular antigo)
-                                    $celular = '(' . substr($celular, 0, 2) . ') ' . substr($celular, 2, 4) . '-' . substr($celular, 6, 4);
-                                }
-                            }
-                        @endphp
-                        {{ $celular }}
-                    </li>
-                    <li class="col-telefone_recado">
-                        @php
-                            $residencial = $resume->contato->telefone_residencial ?? '';
-                            if ($residencial) {
-                                $residencial = preg_replace('/\D/', '', $residencial);
-                                if (strlen($residencial) === 10) {
-                                    // Formato: (11) 3333-4444
-                                    $residencial = '(' . substr($residencial, 0, 2) . ') ' . substr($residencial, 2, 4) . '-' . substr($residencial, 6, 4);
-                                } elseif (strlen($residencial) === 11) {
-                                    // Caso tenha 11 dígitos (com 9 na frente)
-                                    $residencial = '(' . substr($residencial, 0, 2) . ') ' . substr($residencial, 2, 5) . '-' . substr($residencial, 7, 4);
-                                }
-                            }
-                        @endphp
-                        {{ $residencial }}
-                    </li>
-                    <li class="col-nome_recado">{{ $resume->contato->nome_contato ?? ''}}</li>
-                    <li class="col-instagram">{{ $resume->informacoesPessoais->instagram ?? ''}}</li>
-                    <li class="col-linkedin">{{ $resume->informacoesPessoais->linkedin ?? ''}}</li>
-                    <li class="col-vaga">
-                        <b>Tipo de Vaga</b>
-                        
-                        @if ($resume->vagas_interesse && is_array($resume->vagas_interesse))
-                            @foreach ($resume->vagas_interesse as $vaga)
-                                <p>{{$vaga}}</p>
-                            @endforeach                            
-                        @else
-                            Nenhuma vaga de interesse informada.
-                        @endif
-                        
-                    </li>
-                    <li class="col-experiencia_profissional">
-                        <b>Experiência Profissional</b>
-                        
-                        @if ($resume->experiencia_profissional && is_array($resume->experiencia_profissional))
-                            @foreach ($resume->experiencia_profissional as $experiencia)
-                                <p>{{$experiencia}}</p>
-                            @endforeach                            
-                        @else
-                            Nenhuma vaga de interesse informada.
-                        @endif
-                        
-                    </li>
-                    <li class="col-formacao">
-                        @if (isset($resume->escolaridade->escolaridade) && is_array($resume->escolaridade->escolaridade))
-                            @foreach ($resume->escolaridade->escolaridade as $formacao)
-                                <p>{{$formacao}}</p>
-                            @endforeach                            
-                        @else
-                            Nenhuma formação informada.
-                        @endif
-                    </li>
-                    <li class="col-formacao_complemento">
-                        @if (isset($resume->escolaridade->escolaridade_outro))
-                            <p><strong>Curso: </strong>{{$resume->escolaridade->escolaridade_outro}}</p>
-                            @if ($resume->escolaridade->semestre) <p><strong>Semestre: </strong>{{$resume->escolaridade->semestre}}</p> @endif
-                            @if($resume->escolaridade->instituicao) <p><strong>Instituição: </strong>{{$resume->escolaridade->instituicao}}</p> @endif
-                        @endif
-                    </li>
-                    <li class="col-superior_periodo">{{ $resume->escolaridade->superior_periodo ?? ''}}</li>
-                    <li class="col-jovem-aprendiz">{{ $resume->foi_jovem_aprendiz ?? ''}}</li>
-                     <li class="col-informatica">
-                        <b>Informática</b>
-                        {{ $resume->escolaridade->informatica ?? '' }}
-                    </li>
-                    <li class="col-ingles">
-                        <b>Inglês</b>
-                        {{ $resume->escolaridade->ingles ?? '' }}
-                    </li>
-                    <li class="col-cras">{{ $resume->cras ?? '' }}</li>
-                    <li class="col-cras">{{ $resume->fonte ?? '' }}</li>
- 
-                    {{-- <li class="col-rg">
-                        @php
-                            $rg = $resume->informacoesPessoais->rg ?? '';
-                            if ($rg) {
-                                $rg = preg_replace('/\D/', '', $rg);
-                                if (strlen($rg) === 9) {
-                                    $rg = substr($rg, 0, 2) . '.' . substr($rg, 2, 3) . '.' . substr($rg, 5, 3) . '-' . substr($rg, 8, 1);
-                                }
-                            }
-                        @endphp
-                        {{ $rg }}
-                    </li> --}}
-                    
-                    {{-- <li class="col-tamanho_uniforme">
-                        <b>Informática</b>
-                        {{ $resume->informacoesPessoais->tamanho_uniforme ?? '' }}
-                    </li> --}}
-                   
-                    
-                    {{-- <li class="col-entrevistado">
-                        <b>Entrevista</b>
-                        @if ($resume->interview)
-                            <a href="{{ route('interviews.show', $resume->interview->id) }}#form-interview" class="link-entrevista text-success fw-bold"  data-bs-toggle="tooltip" data-bs-placement="top" title="Ver entrevista">Sim</a>
-                        @else
-                            <a href="{{ route('interviews.interviewResume', $resume) }}#form-interview"  class="link-entrevista text-danger fw-bold" data-bs-toggle="tooltip" data-bs-placement="top" title="Entrevistar">Não</a>
-                        @endif
-                    </li> --}}
-                    <li class="col-status">
-                        <b>Status</b>                    
-
-                        
-                        @switch($resume->status)
-                            @case('ativo')
-                                <i class="status-ativo" title="Disponível"></i>Disponível
-                                @break
-                            @case('inativo')
-                                <i class="status-inativo" title="Inativo"></i>Inativo
-                                @break
-                            @case('processo')
-                                <i class="status-em-processo" title="Em processo"></i>Em processo
-                                @break
-                            @case('contratado')
-                                <i class="status-contratado" title="Contratado"></i>Contratado
-                                @break                           
-                                
-                        @endswitch
-                        
-                    </li>
-
-                </ul>
-                @endforeach
-
-            @else
-            <span class="sem-resultado">Nenhum currículo encontrado</span>
-            @endif
-
-            
-        </div>
-        <!-- No final da página, após a tabela ou lista de currículos -->
-        <div class="pagination-wrapper">
-            {{ $resumes->appends(request()->query())->links('vendor.pagination.custom') }}
-            <p class="pagination-info mt-3">Mostrando {{ $resumes->firstItem() }} a {{ $resumes->lastItem() }} de {{ $resumes->total() }} currículos</p>
+        <div id="resumes-table">
+            @include('resumes.partials.table', ['resumes' => $resumes])
         </div>
 
     </article>
@@ -783,6 +490,9 @@
 @push('scripts-custom')
 <script src="{{ asset('js/jquery.mask.js') }}"></script>
 <script>
+
+// Evita submit em cascata quando o formulário é sincronizado após o AJAX
+let syncingFormFilters = false;
 
 $(document).ready(function(){
     // Inicializa o Select2
@@ -811,28 +521,249 @@ $(document).ready(function(){
         window.location.href = "{{ route('resumes.index') }}";
     });
 
-    // Atualiza filtros ativos quando a página carrega
+    // Deixa o formulário e os badges coerentes com os filtros da URL
+    syncFormWithFilters();
     updateActiveFilters();
+
+    // Filtro via AJAX: atualiza apenas a tabela, sem recarregar a página
+    $('#filter-form').on('submit', function(e){
+
+        e.preventDefault();
+
+        let query = serializeResumeFilters();
+
+        loadResumes("{{ route('resumes.index') }}" + (query ? '?' + query : ''), query);
+
+    });
+
+    // Ordenação via AJAX: segue o mesmo fluxo dos filtros
+    $('#filter-form').on('change', 'select[name="ordem"]', function(){
+
+        if (syncingFormFilters) {
+            return;
+        }
+
+        $(this).closest('form').trigger('submit');
+
+    });
+
+    // Paginação via AJAX, sem recarregar a página
+    $(document).on('click', '#resumes-table .pagination a', function(e){
+
+        e.preventDefault();
+
+        loadResumes($(this).attr('href'));
+
+    });
+
+    // Mantém o conteúdo coerente ao usar voltar/avançar do navegador
+    $(window).on('popstate', function(){
+        window.location.reload();
+    });
 });
+
+// Deixa o formulário e os badges coerentes com os filtros da URL
+function syncFormWithFilters() {
+    let params = new URLSearchParams(window.location.search);
+
+    syncingFormFilters = true;
+
+    try {
+        $('#filter-form').find('input, select').each(function () {
+            let name = $(this).attr('name');
+
+            if (!name) {
+                return;
+            }
+
+            // Checkboxes e radios refletem os valores presentes na URL
+            if (this.type === 'checkbox' || this.type === 'radio') {
+                this.checked = params.getAll(name).includes(this.value);
+                return;
+            }
+
+            // Selects múltiplos (cidade, vagas de interesse, etc.)
+            if ($(this).is('select[multiple]')) {
+                $(this).val(params.getAll(name));
+                $(this).trigger('change.select2');
+                return;
+            }
+
+            let value = params.get(name);
+
+            if (value !== null) {
+                $(this).val(value);
+            } else {
+                // Sem o parâmetro, volta para a primeira opção (ou vazio)
+                $(this).val($(this).find('option').first().val() ?? '');
+            }
+
+            $(this).trigger('change.select2');
+        });
+    } finally {
+        syncingFormFilters = false;
+    }
+}
+
+// Carrega a tabela e a paginação de currículos via AJAX
+function loadResumes(url, query) {
+    if (query === undefined) {
+        let index = url.indexOf('?');
+        query = index !== -1 ? url.substring(index + 1) : '';
+    }
+
+    let $container = $('#resumes-table');
+
+    $container.addClass('carregando');
+
+    $.ajax({
+        url: "{{ route('resumes.data') }}",
+        type: "GET",
+        data: query,
+        dataType: "json",
+        cache: false,
+        success: function(response) {
+            $container.html(response.html);
+
+            window.history.pushState(null, '', url);
+
+            syncFormWithFilters();
+            updateActiveFilters();
+            window.reinitTableSorter();
+
+            if (window.adjustResumeColumnWidth) {
+                window.adjustResumeColumnWidth();
+            }
+
+            $('.dropdown-menu').removeClass('show');
+            $('#dropdownFiltro').attr('aria-expanded', 'false');
+        },
+        error: function(xhr, status, error) {
+            console.error("Erro ao buscar currículos:", error, xhr.responseText);
+        },
+        complete: function() {
+            $container.removeClass('carregando');
+        }
+    });
+}
+
+// Monta a querystring apenas com os filtros preenchidos
+function serializeResumeFilters() {
+    let params = new URLSearchParams();
+
+    $('#filter-form').find('input, select').each(function () {
+        let name = $(this).attr('name');
+
+        if (!name) {
+            return;
+        }
+
+        if (this.type === 'checkbox' || this.type === 'radio') {
+            if (this.checked) {
+                params.append(name, this.value);
+            }
+            return;
+        }
+
+        let value = $(this).val();
+
+        if (Array.isArray(value)) {
+            value.forEach(function (item) {
+                if (item && item !== 'Todos' && item !== 'Todas') {
+                    params.append(name, item);
+                }
+            });
+            return;
+        }
+
+        if (value && value !== 'Todos' && value !== 'Todas') {
+            params.append(name, value);
+        }
+    });
+
+    return params.toString();
+}
+
+// Formata uma data Y-m-d para d/m/Y
+function formatFilterDate(value) {
+    let parts = String(value).split('-');
+    return parts.length === 3 ? parts[2] + '/' + parts[1] + '/' + parts[0] : value;
+}
+
+// Rótulo amigável de cada filtro ativo
+function filterLabel(key, value) {
+    switch (key.replace('[]', '')) {
+        case 'form_busca':
+            return 'Busca: ' + value;
+        case 'nome':
+            return 'Nome: ' + value;
+        case 'cpf':
+            return 'CPF: ' + value;
+        case 'celular':
+            return 'Celular: ' + value;
+        case 'telefone_contato':
+            return 'Tel. contato: ' + value;
+        case 'bairro':
+            return 'Bairro: ' + value;
+        case 'min_age':
+            return 'Idade mín.: ' + value;
+        case 'max_age':
+            return 'Idade máx.: ' + value;
+        case 'vagas_interesse':
+            return 'Vaga de interesse: ' + value;
+        case 'experiencia_profissional':
+            return 'Experiência: ' + value;
+        case 'status': {
+            let labels = { ativo: 'Disponível', processo: 'Em processo', contratado: 'Contratado', inativo: 'Inativo' };
+            return 'Status: ' + (labels[value] || value);
+        }
+        case 'escolaridade':
+            return 'Formação: ' + value;
+        case 'sexo':
+            return 'Gênero: ' + value;
+        case 'cnh':
+            return 'CNH: ' + value;
+        case 'reservista':
+            return 'Reservista: ' + value;
+        case 'foi_jovem_aprendiz':
+            return 'Jovem aprendiz: ' + value;
+        case 'pcd':
+            return 'PCD: ' + value;
+        case 'informatica':
+            return 'Informática: ' + value;
+        case 'ingles':
+            return 'Inglês: ' + value;
+        case 'cidade':
+            return 'Cidade: ' + value;
+        case 'cras':
+            return 'Família atendida: ' + value;
+        case 'filtro_data':
+            return 'Últimos ' + value + ' dias';
+        case 'data_min':
+            return 'Cadastro de: ' + formatFilterDate(value);
+        case 'data_max':
+            return 'Cadastro até: ' + formatFilterDate(value);
+        case 'ordem':
+            return 'Ordenação: ' + (value === 'asc' ? 'Mais antigo' : 'Mais recente');
+        default:
+            return key.replace('[]', '') + ': ' + value;
+    }
+}
 
 // Função para mostrar filtros ativos
 function updateActiveFilters(){
     let params = new URLSearchParams(window.location.search);
     let activeFilters = [];
-    let filtersContainer = $('.bloco-filtros-ativos span');
+    let filtersContainer = $('.bloco-filtros-ativos .filtros-ativos-lista');
     filtersContainer.empty(); // Limpa os filtros anteriores
 
-    params.forEach((value, key) => {
-        // Ignora parâmetros de paginação e vazios
-        if( key !== 'page' && value && value !== 'Todos' && value !== 'Todas'){
-            // Para arrays (selects múltiplos)
-            if (key.endsWith('[]')){
-                //activeFilters.push(createFilterBadge(key.replace('[]', ''), value));
-                activeFilters.push(createFilterBadge(key, value));
-            } else {
-                activeFilters.push(createFilterBadge(key, value));
-            }
+    params.forEach((value, paramKey) => {
+        // Ignora parâmetros de paginação e filtros sem valor
+        if( paramKey === 'page' || !value || value === 'Todos' || value === 'Todas'){
+            return;
         }
+
+        activeFilters.push(createFilterBadge(paramKey, value, filterLabel(paramKey, value)));
     });
 
     if(activeFilters.length > 0) {
@@ -844,47 +775,49 @@ function updateActiveFilters(){
 }
 
 // Cria um badge para cada filtro com botão de remover
-function createFilterBadge(key, value) {
+function createFilterBadge(key, value, label) {
     // Cria um elemento span para o badge
     let badge = $('<span class="filter-badge"></span>');
 
-    // Adiciona o valor do filtro
-    badge.append(document.createTextNode(value));
+    // Adiciona o rótulo do filtro
+    badge.append($('<span class="filter-badge-texto"></span>').text(label));
 
-    // Adciona o botão de remover (x)
-    let removeBtn = $('<button class="remove-filter" data-key="'+key+'" data-value="'+value+'">x</button>');
+    // Adiciona o botão de remover (x)
+    let removeBtn = $('<button type="button" class="remove-filter" title="Remover filtro" aria-label="Remover filtro"><span aria-hidden="true">&times;</span></button>');
+
+    removeBtn.data('key', key).data('value', value);
+
     badge.append(removeBtn);
 
     return badge;
 }
 
-// Remove um filtro especifico e recarrega a pagina
-$(document).on('click', '.remove-filter', function(){
-    let key = $(this).data('key');
-    let value = $(this).data('value');
-    let url = new URL(window.location.href);
-    let params = new URLSearchParams(url.search);
+// Remove apenas o filtro clicado e recarrega a tabela via AJAX
+$(document).on('click', '.remove-filter', function(e){
+    e.preventDefault();
 
-    // Para filtros multiplos (array)
-    if (key.endsWith('[]')){
-        let currentValues = params.getAll(key);
-        let newValues = currentValues.filter(v => v !== value);
+    let key   = String($(this).data('key')),
+        value = String($(this).data('value')),
+        params = new URLSearchParams(window.location.search),
+        remaining = new URLSearchParams();
 
-        // Remove o parametro completamente se não houver mais valores
-        params.delete(key);
-        newValues.forEach(v => params.append(key, v));
-    }
-    // Para filtro simples
-    else {
-        params.delete(key);
-    }
+    params.forEach(function (paramValue, paramKey) {
+        // Volta para a primeira página ao remover um filtro
+        if (paramKey === 'page') {
+            return;
+        }
 
-    // Remove também a página para voltar a primeira
-    params.delete('paga');
+        // Remove somente o valor clicado, preservando os demais filtros
+        if (paramKey === key && paramValue === value) {
+            return;
+        }
 
-    // Atualiza a URL e recarrega
-    window.location.href = url.pathname + '?' + params.toString();
+        remaining.append(paramKey, paramValue);
+    });
 
+    let query = remaining.toString();
+
+    loadResumes("{{ route('resumes.index') }}" + (query ? '?' + query : ''), query);
 });
 
 //////////
@@ -1086,6 +1019,9 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
     
+    // Permite reajustar as larguras após atualizações via AJAX
+    window.adjustResumeColumnWidth = adjustColumnWidth;
+
     // Ajusta na carga da página
     adjustColumnWidth();
     
@@ -1256,36 +1192,64 @@ flex-wrap: nowrap;
     letter-spacing: normal;
 }
 
-.filter-badge {
-    display: inline-block;
-    margin-right: 8px;   
-    padding: 5px 10px;
-    padding-left: 24px;
-    background: #fff;
-    border-radius: 15px;
+/* Estado de carregamento das requisições AJAX */
+#resumes-table.carregando{
+    opacity: 0.5;
+    pointer-events: none;
+    transition: opacity 0.2s ease-in-out;
+}
+
+/* Badges dos filtros ativos */
+.bloco-filtros-ativos .filter-badge{
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 3px 6px 3px 0;
+    padding: 4px 4px 4px 12px;
+    background-color: #FFFFFF;
+    border: 1px solid #E0E0E0;
+    border-radius: 999px;
+    color: #333333;
     font-size: 12px;
-    position: relative;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: normal;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .06);
+    transition: all .2s ease-in-out;
 }
 
-.remove-filter {
-    margin-left: 5px;
-    background: none;
+.bloco-filtros-ativos .filter-badge:hover{
+    border-color: #0d6efd;
+    box-shadow: 0 1px 4px rgba(13, 110, 253, .25);
+}
+
+.bloco-filtros-ativos .filter-badge .remove-filter{
+    position: static;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    margin: 0;
+    background-color: #F2F2F2;
     border: none;
-    color: #6c757d;
+    border-radius: 50%;
+    color: #777777;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1;
     cursor: pointer;
-    padding: 0 5px;
-    color: #ff0000;
-    font-size: 15px;
-    position: absolute;
-    top: 3px;
-    left: 0;
-    font-weight: 700;
-    font-family: 'Montserrat';
-    line-height: 1em;
+    transition: all .2s ease-in-out;
 }
 
-.remove-filter:hover {
-    color: #dc3545;
+.bloco-filtros-ativos .filter-badge .remove-filter span{
+    line-height: 1;
+}
+
+.bloco-filtros-ativos .filter-badge .remove-filter:hover{
+    background-color: #dc3545;
+    color: #FFFFFF;
 }
 
 

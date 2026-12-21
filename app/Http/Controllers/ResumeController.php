@@ -31,13 +31,49 @@ class ResumeController extends Controller
 
     public function index(Request $request)
     {
+        $resumes = $this->filteredResumes($request)->paginate(50)->withQueryString();
 
+        $form_busca = $request->form_busca ?? '';
+        $ordem = $request->get('ordem', 'desc');
+
+        if (!in_array($ordem, ['asc', 'desc'])) {
+            $ordem = 'desc';
+        }
+
+        $cidades = $this->cidadeService->getCidades();
+
+        return view('resumes.index', compact('resumes', 'form_busca', 'ordem', 'cidades'));
+    }
+
+    /**
+     * Retorna a tabela de currículos em JSON para o carregamento via AJAX.
+     */
+    public function data(Request $request)
+    {
+        $resumes = $this->filteredResumes($request)
+            ->paginate(50)
+            ->withPath(route('resumes.index'))
+            ->withQueryString();
+
+        return response()->json([
+            'html'         => view('resumes.partials.table', compact('resumes'))->render(),
+            'total'        => $resumes->total(),
+            'current_page' => $resumes->currentPage(),
+            'last_page'    => $resumes->lastPage(),
+        ]);
+    }
+
+    /**
+     * Monta a query de currículos aplicando os filtros da listagem.
+     */
+    private function filteredResumes(Request $request)
+    {
         // Busca rápida por nome - sem filtros e sem restrição de idade
         if ($request->filled('form_busca')) {
             $query = Resume::with([
                     'informacoesPessoais:resume_id,data_nascimento,nome,cpf,cnh,tipo_cnh,nacionalidade,estado_civil,possui_filhos,filhos_sim,sexo,sexo_outro,pcd,pcd_sim,reservista,instagram,linkedin',
                     'contato:resume_id,logradouro,numero,bairro,cidade,uf,email,telefone_celular,telefone_residencial,nome_contato',
-                    'escolaridade:resume_id,escolaridade,escolaridade_outro,semestre,instituicao,superior_periodo,informatica,ingles'
+                    'escolaridade:resume_id,escolaridade,escolaridade_outro,semestre,instituicao,superior_periodo,informatica,ingles,obs_informatica,obs_ingles,fundamental_periodo,fundamental_modalidade,medio_periodo,medio_modalidade,tecnico_periodo,superior_curso,superior_semestre,tecnico_modalidade,superior_instituicao,outro_periodo,tecnico_curso,tecnico_semestre,tecnico_instituicao,tecnico_completo_curso,tecnico_completo_instituicao,tecnico_completo_data_conclusao,superior_termo,superior_completo_curso,superior_completo_instituicao,superior_completo_data_conclusao'
                 ])
                 ->select('id','created_at','status','vagas_interesse','experiencia_profissional','foi_jovem_aprendiz','cras','fonte')
                 ->whereDoesntHave('interview')
@@ -45,7 +81,6 @@ class ResumeController extends Controller
                     $q->where('nome', 'like', '%' . $request->form_busca . '%');
                 });
 
-            $form_busca = $request->form_busca;
             $ordem = $request->get('ordem', 'desc');
 
             if (!in_array($ordem, ['asc', 'desc'])) {
@@ -53,10 +88,8 @@ class ResumeController extends Controller
             }
 
             $query->orderBy('created_at', $ordem);
-            $resumes = $query->paginate(50)->appends($request->all());
-            $cidades = $this->cidadeService->getCidades();
 
-            return view('resumes.index', compact('resumes', 'form_busca', 'ordem', 'cidades'));
+            return $query;
         }
 
 
@@ -65,7 +98,7 @@ class ResumeController extends Controller
         $query = Resume::with([
                 'informacoesPessoais:resume_id,data_nascimento,nome,cpf,cnh,tipo_cnh,nacionalidade,estado_civil,possui_filhos,filhos_sim,sexo,sexo_outro,pcd,pcd_sim,reservista,instagram,linkedin',
                 'contato:resume_id,logradouro,numero,bairro,cidade,uf,email,telefone_celular,telefone_residencial,nome_contato',
-                'escolaridade:resume_id,escolaridade,escolaridade_outro,semestre,instituicao,superior_periodo,informatica,ingles'
+                'escolaridade:resume_id,escolaridade,escolaridade_outro,semestre,instituicao,superior_periodo,informatica,ingles,obs_informatica,obs_ingles,fundamental_periodo,fundamental_modalidade,medio_periodo,medio_modalidade,tecnico_periodo,superior_curso,superior_semestre,tecnico_modalidade,superior_instituicao,outro_periodo,tecnico_curso,tecnico_semestre,tecnico_instituicao,tecnico_completo_curso,tecnico_completo_instituicao,tecnico_completo_data_conclusao,superior_termo,superior_completo_curso,superior_completo_instituicao,superior_completo_data_conclusao'
             ])
             ->select('id','created_at','status','vagas_interesse','experiencia_profissional','foi_jovem_aprendiz','cras','fonte')
             ->whereDoesntHave('interview')
@@ -337,13 +370,7 @@ class ResumeController extends Controller
 
         $query->orderBy('created_at', $ordem);
 
-        // Implementar paginação
-        $resumes = $query->paginate(50)->appends($request->all()); // Ajustar o numero coforme necessário.
-
-        $cidades = $this->cidadeService->getCidades();
-
-        return view('resumes.index', compact('resumes', 'form_busca','ordem', 'cidades'));
-
+        return $query;
     }
 
     public function show(Resume $resume)
@@ -570,6 +597,15 @@ class ResumeController extends Controller
 
         // Salvando Log de criação
         $this->logAction('update', 'jobs', $resume->id, 'Resume atualizado com sucesso.');
+
+        // Resposta para requisições AJAX: mantém na página sem recarregar
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Currículo atualizado com sucesso!',
+            ]);
+        }
+
         return redirect()->back()->with('success', 'Currículo atualizado com sucesso!');
 
         //return redirect()->route('resumes.index')->with('success', 'Currículo atualizado com sucesso!');
@@ -817,6 +853,36 @@ class ResumeController extends Controller
         }
 
         return implode(' ', $normalized);
+    }
+
+    /**
+     * Listagem de currículos em JSON para consumo por aplicativos (mobile).
+     */
+    public function apiIndex(Request $request)
+    {
+        $perPage = max(1, min((int) $request->get('per_page', 50), 100));
+
+        $resumes = $this->filteredResumes($request)
+            ->paginate($perPage)
+            ->withQueryString();
+
+        return response()->json([
+            'data' => $resumes->items(),
+            'meta' => [
+                'current_page' => $resumes->currentPage(),
+                'last_page'    => $resumes->lastPage(),
+                'per_page'     => $resumes->perPage(),
+                'total'        => $resumes->total(),
+                'from'         => $resumes->firstItem(),
+                'to'           => $resumes->lastItem(),
+            ],
+            'links' => [
+                'first' => $resumes->url(1),
+                'last'  => $resumes->url($resumes->lastPage()),
+                'prev'  => $resumes->previousPageUrl(),
+                'next'  => $resumes->nextPageUrl(),
+            ],
+        ]);
     }
 
 
