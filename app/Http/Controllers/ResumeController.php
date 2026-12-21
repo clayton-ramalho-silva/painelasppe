@@ -73,7 +73,7 @@ class ResumeController extends Controller
             $query = Resume::with([
                     'informacoesPessoais:resume_id,data_nascimento,nome,cpf,cnh,tipo_cnh,nacionalidade,estado_civil,possui_filhos,filhos_sim,sexo,sexo_outro,pcd,pcd_sim,reservista,instagram,linkedin',
                     'contato:resume_id,logradouro,numero,bairro,cidade,uf,email,telefone_celular,telefone_residencial,nome_contato',
-                    'escolaridade:resume_id,escolaridade,escolaridade_outro,semestre,instituicao,superior_periodo,informatica,ingles'
+                    'escolaridade:resume_id,escolaridade,escolaridade_outro,semestre,instituicao,superior_periodo,informatica,ingles,obs_informatica,obs_ingles,fundamental_periodo,fundamental_modalidade,medio_periodo,medio_modalidade,tecnico_periodo,superior_curso,superior_semestre,tecnico_modalidade,superior_instituicao,outro_periodo,tecnico_curso,tecnico_semestre,tecnico_instituicao,tecnico_completo_curso,tecnico_completo_instituicao,tecnico_completo_data_conclusao,superior_termo,superior_completo_curso,superior_completo_instituicao,superior_completo_data_conclusao'
                 ])
                 ->select('id','created_at','status','vagas_interesse','experiencia_profissional','foi_jovem_aprendiz','cras','fonte')
                 ->whereDoesntHave('interview')
@@ -98,7 +98,7 @@ class ResumeController extends Controller
         $query = Resume::with([
                 'informacoesPessoais:resume_id,data_nascimento,nome,cpf,cnh,tipo_cnh,nacionalidade,estado_civil,possui_filhos,filhos_sim,sexo,sexo_outro,pcd,pcd_sim,reservista,instagram,linkedin',
                 'contato:resume_id,logradouro,numero,bairro,cidade,uf,email,telefone_celular,telefone_residencial,nome_contato',
-                'escolaridade:resume_id,escolaridade,escolaridade_outro,semestre,instituicao,superior_periodo,informatica,ingles'
+                'escolaridade:resume_id,escolaridade,escolaridade_outro,semestre,instituicao,superior_periodo,informatica,ingles,obs_informatica,obs_ingles,fundamental_periodo,fundamental_modalidade,medio_periodo,medio_modalidade,tecnico_periodo,superior_curso,superior_semestre,tecnico_modalidade,superior_instituicao,outro_periodo,tecnico_curso,tecnico_semestre,tecnico_instituicao,tecnico_completo_curso,tecnico_completo_instituicao,tecnico_completo_data_conclusao,superior_termo,superior_completo_curso,superior_completo_instituicao,superior_completo_data_conclusao'
             ])
             ->select('id','created_at','status','vagas_interesse','experiencia_profissional','foi_jovem_aprendiz','cras','fonte')
             ->whereDoesntHave('interview')
