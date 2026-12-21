@@ -212,10 +212,88 @@
                         @endif
                     </li>
                     <li class="col-formacao_complemento">
-                        @if (isset($resume->escolaridade->escolaridade_outro))
-                            <p><strong>Curso: </strong>{{$resume->escolaridade->escolaridade_outro}}</p>
-                            @if ($resume->escolaridade->semestre) <p><strong>Semestre: </strong>{{$resume->escolaridade->semestre}}</p> @endif
-                            @if($resume->escolaridade->instituicao) <p><strong>Instituição: </strong>{{$resume->escolaridade->instituicao}}</p> @endif
+                        @php
+                            $esc = $resume->escolaridade;
+                        @endphp
+                        @if ($esc)
+                            @if ($esc->escolaridade_outro)
+                                <p><strong>Curso: </strong>{{ $esc->escolaridade_outro }}</p>
+                            @endif
+                            @if ($esc->instituicao)
+                                <p><strong>Instituição: </strong>{{ $esc->instituicao }}</p>
+                            @endif
+                            @if ($esc->semestre)
+                                <p><strong>Modalidade: </strong>{{ $esc->semestre }}</p>
+                            @endif
+                            @if ($esc->outro_periodo)
+                                <p><strong>Período: </strong>{{ $esc->outro_periodo }}</p>
+                            @endif
+
+                            @if ($esc->fundamental_periodo)
+                                <p><strong>Período (Fund.): </strong>{{ $esc->fundamental_periodo }}</p>
+                            @endif
+                            @if ($esc->fundamental_modalidade)
+                                <p><strong>Modalidade (Fund.): </strong>{{ $esc->fundamental_modalidade }}</p>
+                            @endif
+
+                            @if ($esc->medio_periodo)
+                                <p><strong>Período (Médio): </strong>{{ $esc->medio_periodo }}</p>
+                            @endif
+                            @if ($esc->medio_modalidade)
+                                <p><strong>Modalidade (Médio): </strong>{{ $esc->medio_modalidade }}</p>
+                            @endif
+
+                            @if ($esc->tecnico_completo_curso)
+                                <p><strong>Curso (Téc. completo): </strong>{{ $esc->tecnico_completo_curso }}</p>
+                            @endif
+                            @if ($esc->tecnico_completo_instituicao)
+                                <p><strong>Instituição (Téc. completo): </strong>{{ $esc->tecnico_completo_instituicao }}</p>
+                            @endif
+                            @if ($esc->tecnico_completo_data_conclusao)
+                                <p><strong>Conclusão (Téc. completo): </strong>{{ $esc->tecnico_completo_data_conclusao }}</p>
+                            @endif
+
+                            @if ($esc->tecnico_curso)
+                                <p><strong>Curso (Téc. cursando): </strong>{{ $esc->tecnico_curso }}</p>
+                            @endif
+                            @if ($esc->tecnico_semestre)
+                                <p><strong>Semestre (Téc. cursando): </strong>{{ $esc->tecnico_semestre }}</p>
+                            @endif
+                            @if ($esc->tecnico_instituicao)
+                                <p><strong>Instituição (Téc. cursando): </strong>{{ $esc->tecnico_instituicao }}</p>
+                            @endif
+                            @if ($esc->tecnico_periodo)
+                                <p><strong>Período (Téc. cursando): </strong>{{ $esc->tecnico_periodo }}</p>
+                            @endif
+                            @if ($esc->tecnico_modalidade)
+                                <p><strong>Modalidade (Téc. cursando): </strong>{{ $esc->tecnico_modalidade }}</p>
+                            @endif
+
+                            @if ($esc->superior_completo_curso)
+                                <p><strong>Curso (Sup. completo): </strong>{{ $esc->superior_completo_curso }}</p>
+                            @endif
+                            @if ($esc->superior_completo_instituicao)
+                                <p><strong>Instituição (Sup. completo): </strong>{{ $esc->superior_completo_instituicao }}</p>
+                            @endif
+                            @if ($esc->superior_completo_data_conclusao)
+                                <p><strong>Conclusão (Sup. completo): </strong>{{ $esc->superior_completo_data_conclusao }}</p>
+                            @endif
+
+                            @if ($esc->superior_curso)
+                                <p><strong>Curso (Sup. cursando): </strong>{{ $esc->superior_curso }}</p>
+                            @endif
+                            @if ($esc->superior_termo)
+                                <p><strong>Semestre (Sup. cursando): </strong>{{ $esc->superior_termo }}</p>
+                            @endif
+                            @if ($esc->superior_instituicao)
+                                <p><strong>Instituição (Sup. cursando): </strong>{{ $esc->superior_instituicao }}</p>
+                            @endif
+                            @if ($esc->superior_periodo)
+                                <p><strong>Período (Sup. cursando): </strong>{{ $esc->superior_periodo }}</p>
+                            @endif
+                            @if ($esc->superior_semestre)
+                                <p><strong>Modalidade (Sup. cursando): </strong>{{ $esc->superior_semestre }}</p>
+                            @endif
                         @endif
                     </li>
                     <li class="col-superior_periodo">{{ $resume->escolaridade->superior_periodo ?? ''}}</li>
